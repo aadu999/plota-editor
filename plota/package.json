@@ -1,0 +1,75 @@
+{
+  "name": "plota-web",
+  "private": true,
+  "version": "0.7.0",
+  "type": "module",
+  "bin": {
+    "plota": "./dist-cli/plota.mjs"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build:cli": "node scripts/build-cli.mjs",
+    "release:cli": "node scripts/release-cli.mjs",
+    "prepack": "node scripts/build-cli.mjs",
+    "cli": "node --experimental-strip-types --no-warnings --import ./tests/resolve.mjs ./src/cli/index.ts",
+    "test": "node --test --import ./tests/resolve.mjs tests/*.test.mjs",
+    "test:slow": "node --test --import ./tests/resolve.mjs tests/slow/*.slow.mjs",
+    "build": "tsc -b && vite build",
+    "lint": "oxlint",
+    "preview": "vite preview --port 4173",
+    "build:single": "SINGLE=1 vite build",
+    "build:single:clean": "SINGLE=1 CLEAN=1 vite build",
+    "icons": "node src/assets/icons/build-catalog.mjs",
+    "present:templates": "node --experimental-strip-types --no-warnings --import ./tests/resolve.mjs scripts/build-deck-templates.mjs",
+    "docs:shots": "npm run build:single:clean && node docs-site/shots.mjs",
+    "docs:build": "node docs-site/build.mjs"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "4.2.0",
+    "@imgly/background-removal": "^1.7.0",
+    "@mlc-ai/web-llm": "^0.2.84",
+    "echarts": "6.1.0",
+    "immer": "^11.1.16",
+    "nanoid": "^6.0.1",
+    "onnxruntime-web": "1.21.0",
+    "ppu-ocv": "4.0.1",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8",
+    "tesseract.js": "^7.0.0",
+    "wasm-feature-detect": "1.10.1",
+    "zod": "^4.6.7",
+    "zustand": "^5.0.14"
+  },
+  "devDependencies": {
+    "@dagrejs/dagre": "^3.1.3",
+    "@hpcc-js/wasm-graphviz": "^1.30.0",
+    "@iconify-json/devicon": "^1.2.62",
+    "@iconify-json/logos": "^1.2.14",
+    "@iconify-json/skill-icons": "^1.2.4",
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "@tabler/icons": "^3.46.0",
+    "@types/node": "^24.13.3",
+    "@types/react": "^19.2.17",
+    "@types/react-dom": "^19.2.3",
+    "@types/ws": "^8.18.2",
+    "@vitejs/plugin-react": "^6.0.4",
+    "elkjs": "^0.12.1",
+    "lucide-static": "^1.31.0",
+    "marked": "^16.4.2",
+    "oxlint": "^1.75.0",
+    "simple-icons": "^16.28.0",
+    "typescript": "~6.0.2",
+    "vite": "^8.2.0",
+    "vite-plugin-singlefile": "^2.3.3",
+    "ws": "^8.23.4"
+  },
+  "optionalDependencies": {
+    "onnxruntime-node": "1.31.1"
+  },
+  "overrides": {
+    "zod": "^4.6.7",
+    "sharp": "^0.35.6",
+    "onnxruntime-node": "1.31.1"
+  },
+  "license": "AGPL-3.0-only"
+}

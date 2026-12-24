@@ -1,0 +1,21 @@
+name: Release
+on:
+  push:
+    tags: ['v*']
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npx turbo run test
+  deploy-infra:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: aws-actions/configure-aws-credentials@v4
+      - run: npx cdk deploy --all --require-approval never
+  deploy-web:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - run: npx vercel deploy --prod

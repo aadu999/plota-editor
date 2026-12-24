@@ -1,0 +1,22 @@
+/* The title-bar colour preview. Only this strip: every other control in the
+   two panels is a stock `ui/bits` widget and styles itself. */
+.tbar-prev {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 8px 10px;
+  margin: 2px 0 8px;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.tbar-prev .tbar-kick { font-size: 8px; font-weight: 700; letter-spacing: 1.4px; }
+.tbar-prev .tbar-ttl { font-size: 14px; font-weight: 700; letter-spacing: -0.3px; }
+.tbar-prev .tbar-badge {
+  margin-left: auto;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  padding: 2px 5px;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+}

@@ -1,0 +1,524 @@
+/* ============================================================================
+   Phones, tablets, fingers — and the chrome's shared scales.
+
+   `data-ff` (phone | tablet | desktop) and `data-pointer` (coarse | fine) are
+   stamped on <html> by `src/ui/responsive.ts`. Every arrangement rule below is
+   keyed on one of them, so a desktop with a mouse is untouched by this file
+   except for the shared scales and focus ring at the top.
+   ========================================================================= */
+
+:root {
+  /* spacing scale — 4px steps; new chrome uses these, not literals */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  /* type scale for chrome added here (the dense panel sizes stay --fs-*) */
+  --fs-ui: 13px;
+  --fs-ui-lg: 15px;
+  --fs-touch: 16px;  /* never smaller in an input on a touch screen: iOS zooms */
+  /* motion */
+  --ease-out: cubic-bezier(.2, .8, .2, 1);
+  --dur-1: 120ms;
+  --dur-2: 220ms;
+  /* the brand gradient, from the logo */
+  --brand-grad: linear-gradient(135deg, #ca43f4 0%, #9144fc 45%, #4466ff 100%);
+  --focus-ring: 0 0 0 2px var(--c-panel), 0 0 0 4px var(--c-accent);
+  /* phone metrics */
+  --m-bar-h: 52px;
+  --m-dock-h: 62px;
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+  --m-dock-total: calc(var(--m-dock-h) + var(--safe-b));
+  --r-sheet: 18px;
+}
+
+/* ── focus: one ring, keyboard only ─────────────────────────────────────── */
+.shell button:focus-visible,
+.shell [role='button']:focus-visible,
+.shell [role='tab']:focus-visible,
+.m-dock button:focus-visible,
+.pres-bar button:focus-visible,
+.drop-menu button:focus-visible,
+.dlg button:focus-visible,
+.app-dialog button:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.shell .inp:focus-visible,
+.dlg .inp:focus-visible,
+.app-dialog .inp:focus-visible { box-shadow: 0 0 0 2px var(--c-accent-dim), 0 0 0 1px var(--c-accent); }
+
+/* The context menu and colour popover are mounted beside `.shell`, not in
+   it, so they never inherited its face and fell back to the browser serif. */
+.ctx-layer, .ctxmenu, .pres-bar, .m-dock { font-family: var(--font); -webkit-font-smoothing: antialiased; }
+
+/* a presented page has no editing chrome: the page-size grips go too; and a
+   phone does not get them at all — the 28px corner square read as a stray
+   box at the page edge, and the page size is in the inspector's Canvas group */
+body.dg-presenting [data-page-resize],
+[data-ff='phone'] [data-page-resize] { display: none; }
+.pres-page { white-space: nowrap; }
+/* the bar was a fixed near-black: in the light theme its ink (a theme token)
+   went dark on dark and the controls vanished. It follows the theme now. */
+.pres-bar {
+  background: color-mix(in srgb, var(--c-panel-2) 90%, transparent);
+  backdrop-filter: blur(14px) saturate(1.3);
+  color: var(--c-text-dim);
+}
+
+/* ── motion respects the OS setting, everywhere in the chrome ───────────── */
+@media (prefers-reduced-motion: reduce) {
+  .shell *, .shell *::before, .shell *::after,
+  .m-dock *, .drop-menu, .ctxmenu, .dlg-layer, .dlg, .app-dialog-backdrop, .app-dialog, .pres-bar {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@keyframes m-sheet-up { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes m-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes m-drawer-left { from { transform: translateX(-24px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes m-drawer-right { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* wrappers the phone bar hides as one; on a desktop they lay out exactly as
+   their children did loose in the bar (same gap), so the toolbar fit is unchanged */
+.tb-new, .tb-file { display: flex; align-items: center; gap: 6px; flex: none; }
+
+/* A thumbnail in the house navy is navy on near-black in the dark theme
+   (`thumbInk.ts`): it keeps its ink and gains a pale halo, so the tile shows
+   the shape instead of looking empty. */
+:root:not([data-theme='light']) .thumb.faint-ink > g {
+  filter: drop-shadow(0 0 .8px rgba(214, 228, 244, .95)) drop-shadow(0 0 .8px rgba(214, 228, 244, .8));
+}
+:root[data-theme='light'] .thumb.faint-ink-light > g {
+  filter: drop-shadow(0 0 .7px rgba(20, 38, 60, .55)) drop-shadow(0 1px 1.2px rgba(20, 38, 60, .18));
+}
+/* the Text tile is only type: in the dark theme its "Aa" takes the panel ink */
+:root:not([data-theme='light']) .thumb.faint-ink .thumb-aa { fill: var(--c-text-dim); }
+:root:not([data-theme='light']) .thumb.faint-ink:has(.thumb-aa) > g { filter: none; }
+
+/* the dock and the sheet grip exist only on a phone (Shell renders them there) */
+.m-dock { display: none; }
+.sheet-grip { display: none; }
+.sheet-scrim { display: none; }
+
+/* ════════════════════════════════════════════════════════════════════════
+   Fingers — any form factor with a coarse primary pointer
+   ════════════════════════════════════════════════════════════════════════ */
+[data-pointer='coarse'] .shell .inp,
+[data-pointer='coarse'] .shell input:not([type='range']):not([type='checkbox']):not([type='radio']):not([type='color']),
+[data-pointer='coarse'] .shell textarea,
+[data-pointer='coarse'] .shell select,
+[data-pointer='coarse'] .dlg input:not([type='range']):not([type='checkbox']):not([type='radio']):not([type='color']),
+[data-pointer='coarse'] .dlg textarea,
+[data-pointer='coarse'] .dlg select,
+[data-pointer='coarse'] .app-dialog .inp,
+[data-pointer='coarse'] .dg-text-edit textarea,
+[data-pointer='coarse'] .cmd-input {
+  font-size: var(--fs-touch);
+}
+[data-pointer='coarse'] .shell .inp:not(.area),
+[data-pointer='coarse'] .dlg .inp:not(.area),
+[data-pointer='coarse'] .app-dialog .inp:not(.area) { height: 36px; }
+[data-pointer='coarse'] .shell .inp.hex { width: 96px; }
+[data-pointer='coarse'] .ibtn { height: 40px; min-width: 40px; border-radius: 10px; }
+[data-pointer='coarse'] .zoom-val { height: 40px; }
+[data-pointer='coarse'] .drop-item,
+[data-pointer='coarse'] .ctx-item { min-height: 44px; }
+[data-pointer='coarse'] .ctx-item { padding-top: 8px; padding-bottom: 8px; }
+[data-pointer='coarse'] .sect-t { min-height: 40px; }
+[data-pointer='coarse'] .tab { height: 32px; padding: 0 12px; }
+[data-pointer='coarse'] .tabs { height: 44px; }
+[data-pointer='coarse'] .mini { width: 32px; height: 32px; }
+[data-pointer='coarse'] .btn { min-height: 36px; }
+[data-pointer='coarse'] .btn.sm { min-height: 32px; }
+[data-pointer='coarse'] .shape-btn { min-height: 64px; }
+[data-pointer='coarse'] .tab.rail-tab { min-height: 48px; padding: 6px 2px 5px; }
+[data-pointer='coarse'] .st-page-btn { width: 32px; height: 32px; }
+/* a touch screen has no hover: the presentation bar is never half-hidden */
+[data-pointer='coarse'] .pres-bar { opacity: 1; }
+[data-pointer='coarse'] .drop-menu { max-height: calc(100dvh - var(--h-toolbar) - var(--safe-t) - 24px); overflow-y: auto; overscroll-behavior: contain; }
+
+/* the presentation bar: touch-sized, clear of the home indicator */
+.pres-bar { bottom: calc(18px + var(--safe-b)); }
+[data-pointer='coarse'] .pres-bar { height: 52px; padding: 0 8px; gap: 4px; font-size: var(--fs-ui); }
+[data-pointer='coarse'] .pres-btn { min-width: 44px; height: 44px; border-radius: 12px; font-size: 18px; justify-content: center; }
+[data-pointer='coarse'] .pres-btn.exit { font-size: var(--fs-ui); padding: 0 14px; }
+
+/* ════════════════════════════════════════════════════════════════════════
+   Tablet — the panels slide over the canvas instead of pushing it
+   ════════════════════════════════════════════════════════════════════════ */
+[data-ff='tablet'] .left,
+[data-ff='tablet'] .left.shut { width: var(--w-lib-rail); position: relative; z-index: 41; overflow: visible; }
+[data-ff='tablet'] .left .lib-body {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--w-lib-rail);
+  width: min(320px, calc(100vw - var(--w-lib-rail) - 48px));
+  background: var(--c-panel);
+  border-right: 1px solid var(--c-line);
+  box-shadow: 18px 0 44px rgba(var(--c-shadow-rgb), .28);
+  animation: m-drawer-left var(--dur-2) var(--ease-out);
+}
+[data-ff='tablet'] .right:not(.rail) {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 41;
+  width: min(340px, 48vw);
+  border-left: 1px solid var(--c-line);
+  box-shadow: -18px 0 44px rgba(var(--c-shadow-rgb), .28);
+  animation: m-drawer-right var(--dur-2) var(--ease-out);
+}
+[data-ff='tablet'] .brand-t,
+[data-ff='tablet'] .tb-new { display: none; }
+[data-ff='tablet'] .tb-file,
+[data-ff='phone'] .tb-file {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  pointer-events: none;
+}
+/* the code chip and the navigator float over the canvas's right edge, which
+   is where the inspector drawer now sits */
+[data-ff='tablet'][data-right='open'] .dsl-launch,
+[data-ff='tablet'][data-right='open'] .mm { visibility: hidden; }
+[data-ff='tablet'] .drop-menu.tb-more-menu { max-height: calc(100dvh - var(--h-toolbar) - 24px); overflow-y: auto; }
+
+/* ════════════════════════════════════════════════════════════════════════
+   Phone — full-bleed canvas, a dock, bottom sheets
+   ════════════════════════════════════════════════════════════════════════ */
+[data-ff='phone'] { --h-toolbar: var(--m-bar-h); }
+[data-ff='phone'] .shell {
+  grid-template-rows: calc(var(--m-bar-h) + var(--safe-t)) minmax(0, 1fr) var(--m-dock-total);
+}
+[data-ff='phone'] body.dg-presenting .shell { grid-template-rows: minmax(0, 1fr); }
+[data-ff='phone'] body.dg-presenting .m-dock { display: none !important; }
+
+/* ── the bar: logo, title, undo/redo, zoom, More ────────────────────────── */
+[data-ff='phone'] .toolbar {
+  gap: 4px;
+  padding: var(--safe-t) calc(6px + var(--safe-r)) 0 calc(8px + var(--safe-l));
+  background: var(--c-panel);
+}
+[data-ff='phone'] .page-strip,
+[data-ff='phone'] .tb-centre,
+[data-ff='phone'] .tb-new,
+[data-ff='phone'] .brand-t,
+[data-ff='phone'] .tb-left > .tb-sep,
+[data-ff='phone'] .tb-right > .tb-sep,
+[data-ff='phone'] .tb-more > .tb-sep { display: none; }
+/* .tb-file stays mounted (the import picker's file input lives in it) but is
+   clipped away — see the tablet block */
+[data-ff='phone'] .tb-left { gap: 4px; }
+[data-ff='phone'] .brand { padding-left: 0; }
+[data-ff='phone'] .brand-mark { width: 24px; height: 24px; }
+[data-ff='phone'] .doc-title { min-width: 64px; }
+[data-ff='phone'] .title-inp { font-size: var(--fs-touch); font-weight: 600; padding: 6px 6px; max-width: none; }
+[data-ff='phone'] .doc-title .dot { display: none; }
+[data-ff='phone'] .m-history { gap: 0; }
+[data-ff='phone'] .tb-right { gap: 2px; }
+[data-ff='phone'] .zoom-menu-btn .ibtn-l { min-width: 0; }
+[data-ff='phone'] .ibtn { min-width: 40px; height: 40px; }
+
+/* More, as a sheet hanging from the bar */
+[data-ff='phone'] .drop-menu.tb-more-menu {
+  position: fixed;
+  top: calc(var(--m-bar-h) + var(--safe-t) + 4px);
+  left: calc(8px + var(--safe-l));
+  right: calc(8px + var(--safe-r));
+  min-width: 0;
+  max-width: none;
+  max-height: calc(100dvh - var(--m-bar-h) - var(--safe-t) - var(--m-dock-total) - 16px);
+  overflow-y: auto;
+  padding: var(--sp-2);
+  gap: var(--sp-2);
+  border-radius: 16px;
+  animation: m-fade-in var(--dur-1) ease-out;
+}
+[data-ff='phone'] .tb-more-row .tb-group { gap: var(--sp-1); }
+[data-ff='phone'] .tb-more-menu .ibtn.has-label .ibtn-l { display: inline; }
+[data-ff='phone'] .tb-more-menu .ibtn.has-label { padding: 0 12px; background: var(--c-panel-3); }
+[data-ff='phone'] .tb-more-menu .ibtn:not(.has-label) { background: var(--c-panel-3); }
+[data-ff='phone'] .tb-more-menu .ibtn.active { background: var(--c-accent-dim); }
+[data-ff='phone'] .tb-more-menu .drop-gt { padding: 2px 4px; }
+[data-ff='phone'] .m-pages { overflow-x: auto; flex-wrap: nowrap !important; }
+[data-ff='phone'] .m-page { max-width: 180px; }
+[data-ff='phone'] .m-page .ibtn-l { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[data-ff='phone'] .m-page-i { font-family: var(--mono); font-size: var(--fs-xs); opacity: .7; }
+[data-ff='phone'] .drop-menu:not(.tb-more-menu) {
+  max-width: calc(100vw - 16px - var(--safe-l) - var(--safe-r));
+}
+[data-ff='phone'] .tb-right .drop-menu.zoom-menu,
+[data-ff='phone'] .tb-right .drop-menu.appearance-menu { position: fixed; top: calc(var(--m-bar-h) + var(--safe-t) + 4px); right: calc(8px + var(--safe-r)); left: auto; }
+
+/* ── the dock ───────────────────────────────────────────────────────────── */
+[data-ff='phone'] .m-dock {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 2px;
+  height: var(--m-dock-total);
+  padding: 6px calc(6px + var(--safe-r)) calc(6px + var(--safe-b)) calc(6px + var(--safe-l));
+  background: color-mix(in srgb, var(--c-panel) 92%, transparent);
+  backdrop-filter: blur(16px) saturate(1.4);
+  border-top: 1px solid var(--c-line);
+  z-index: 97;
+}
+.m-dock-btn {
+  flex: 1 1 0;
+  min-width: 44px;
+  min-height: 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--c-text-dim);
+  font-family: var(--font);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background var(--dur-1) ease, color var(--dur-1) ease, transform var(--dur-1) ease;
+}
+.m-dock-btn:active { transform: scale(.94); }
+.m-dock-btn.on { color: var(--c-accent); background: var(--c-accent-dim); }
+.m-dock-btn.has-sel:not(.on) { color: var(--c-text); }
+.m-dock-l { font-size: 10.5px; font-weight: 600; letter-spacing: .1px; line-height: 1; }
+.m-dock-add { flex-grow: 1.2; }
+.m-dock-add.on { background: transparent; }
+.m-dock-plus {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 28px;
+  margin: -4px 0;
+  border-radius: 10px;
+  background: var(--brand-grad);
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(97, 68, 252, .38), inset 0 1px 0 rgba(255, 255, 255, .25);
+  transition: transform var(--dur-2) var(--ease-out);
+}
+.m-dock-plus > svg { transition: transform var(--dur-2) var(--ease-out); }
+.m-dock-add.on .m-dock-plus > svg { transform: rotate(45deg); }
+
+/* ── bottom sheets: the library and the inspector ───────────────────────── */
+[data-ff='phone'] .left.shut,
+[data-ff='phone'] .right.rail { display: none; }
+[data-ff='phone'] .left:not(.shut),
+[data-ff='phone'] .right:not(.rail) {
+  position: fixed;
+  left: var(--safe-l);
+  right: var(--safe-r);
+  bottom: var(--m-dock-total);
+  z-index: 96;
+  width: auto;
+  height: min(68dvh, 620px);
+  display: flex;
+  flex-direction: column;
+  background: var(--c-panel);
+  border: 1px solid var(--c-line);
+  border-bottom: 0;
+  border-radius: var(--r-sheet) var(--r-sheet) 0 0;
+  box-shadow: 0 -16px 48px rgba(var(--c-shadow-rgb), .34);
+  overflow: hidden;
+  animation: m-sheet-up var(--dur-2) var(--ease-out);
+  transition: transform var(--dur-2) var(--ease-out);
+}
+[data-ff='phone'] .sheet-grip {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex: none;
+  height: 22px;
+  cursor: grab;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.sheet-grip-bar { width: 40px; height: 5px; border-radius: 999px; background: var(--c-line); }
+.sheet-grip:active .sheet-grip-bar { background: var(--c-text-mute); }
+[data-ff='phone'] .sheet-scrim {
+  display: block;
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: var(--m-dock-total);
+  z-index: 95;
+  background: var(--c-scrim);
+  animation: m-fade-in var(--dur-2) ease-out;
+}
+
+/* the library: rail turns into a row of tabs across the sheet */
+[data-ff='phone'] .left .lib-rail {
+  flex: none;
+  width: auto;
+  flex-direction: row;
+  border-right: 0;
+  border-bottom: 1px solid var(--c-line);
+  background: transparent;
+}
+[data-ff='phone'] .lib-rail-scroll {
+  flex-direction: row;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0 var(--sp-2) 6px;
+  gap: var(--sp-1);
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+}
+[data-ff='phone'] .lib-rail-scroll::-webkit-scrollbar { height: 0; }
+[data-ff='phone'] .tab.rail-tab {
+  flex: none;
+  width: auto;
+  min-width: 64px;
+  min-height: 48px;
+  padding: 6px 8px;
+  scroll-snap-align: start;
+}
+[data-ff='phone'] .rail-t { font-size: 10.5px; letter-spacing: 0; white-space: nowrap; }
+[data-ff='phone'] .rail-collapse { display: none; }
+[data-ff='phone'] .lib-body { flex: 1 1 auto; min-height: 0; width: 100%; }
+[data-ff='phone'] .shape-grid { grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 6px; }
+[data-ff='phone'] .shape-l { font-size: 11px; }
+[data-ff='phone'] .panel-scroll { padding: var(--sp-2) calc(var(--sp-2) + 2px) var(--sp-4); }
+[data-ff='phone'] .panel-search { padding: var(--sp-2) var(--sp-3); }
+
+/* the inspector */
+[data-ff='phone'] .right .mini.collapse { display: none; }
+[data-ff='phone'] .right .tabs { background: transparent; }
+
+/* ── on the canvas ──────────────────────────────────────────────────────── */
+[data-ff='phone'] .mm,
+[data-ff='phone'] .dsl-launch,
+[data-ff='phone'] .dg-ruler,
+[data-ff='phone'] .dg-rulers { display: none !important; }
+
+/* the status bar keeps only its toast, floating above the dock */
+[data-ff='phone'] .statusbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--m-dock-total) + 10px);
+  justify-content: center;
+  gap: var(--sp-2);
+  padding: 0 calc(12px + var(--safe-r)) 0 calc(12px + var(--safe-l));
+  background: none;
+  border: 0;
+  pointer-events: none;
+  z-index: 98;
+}
+[data-ff='phone'] .statusbar > :not(.st-toast):not(.st-toast-action) { display: none; }
+[data-ff='phone'] .st-toast,
+[data-ff='phone'] .st-toast-action { pointer-events: auto; }
+[data-ff='phone'] .st-toast {
+  margin: 0;
+  max-width: 100%;
+  padding: 9px 14px;
+  border-radius: 14px;
+  background: var(--c-panel-2);
+  border-color: var(--c-line);
+  color: var(--c-text);
+  font-size: var(--fs-ui);
+  line-height: 1.35;
+  white-space: normal;
+  box-shadow: var(--shadow);
+}
+[data-ff='phone'] .st-toast-action { margin: 0; min-height: 36px; padding: 0 14px; font-size: var(--fs-ui); }
+
+/* ── dialogs rise from the bottom and scroll ────────────────────────────── */
+[data-ff='phone'] .dlg-layer {
+  align-items: flex-end;
+  padding: var(--safe-t) 0 0;
+}
+[data-ff='phone'] .dlg {
+  width: 100%;
+  max-width: 100%;
+  max-height: calc(100dvh - var(--safe-t) - 8px);
+  border-radius: var(--r-sheet) var(--r-sheet) 0 0;
+  border-bottom: 0;
+  padding-bottom: var(--safe-b);
+  animation: m-sheet-up var(--dur-2) var(--ease-out);
+}
+[data-ff='phone'] .dlg-body { grid-template-columns: minmax(0, 1fr); padding: var(--sp-3) var(--sp-4) var(--sp-4); }
+[data-ff='phone'] .dlg-h { padding: var(--sp-3) var(--sp-4); flex-wrap: wrap; }
+[data-ff='phone'] .dlg-two { grid-template-columns: minmax(0, 1fr); }
+[data-ff='phone'] .app-dialog-backdrop { place-items: end center; }
+[data-ff='phone'] .app-dialog {
+  width: 100%;
+  max-height: calc(100dvh - var(--safe-t) - 8px);
+  border-radius: var(--r-sheet) var(--r-sheet) 0 0;
+  border-bottom: 0;
+  padding: var(--sp-5) calc(var(--sp-4) + var(--safe-r)) calc(var(--sp-4) + var(--safe-b)) calc(var(--sp-4) + var(--safe-l));
+  animation: m-sheet-up var(--dur-2) var(--ease-out);
+}
+[data-ff='phone'] .app-dialog-actions .btn { flex: 1 1 0; min-height: 44px; justify-content: center; }
+
+/* context menus never wider than the screen */
+[data-ff='phone'] .ctxmenu { max-width: calc(100vw - 16px); min-width: min(232px, calc(100vw - 16px)); }
+
+/* the floating selection bar stays on screen */
+[data-ff='phone'] .dg-float-bar { max-width: calc(100vw - 16px); overflow-x: auto; }
+
+/* ── interactive walkthrough (view/InteractiveStage.tsx) ─────────────────── */
+.istage { position: fixed; inset: 0; z-index: 400; background: var(--c-bg, #0b1017); animation: istage-in .22s ease-out; }
+.istage-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: transparent; }
+.istage-close {
+  position: absolute; left: 16px; bottom: 16px;
+  display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 999px;
+  border: 1px solid var(--c-line); background: var(--c-panel); color: var(--c-text);
+  font: 600 12px var(--font); cursor: pointer; box-shadow: 0 8px 24px rgba(var(--c-shadow-rgb), .3);
+}
+.istage-close:hover { border-color: var(--c-accent-line); color: var(--c-accent); }
+@keyframes istage-in { from { opacity: 0; transform: scale(.985); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .istage { animation: none; } }
+
+/* ── presenter: slide transition, speaker notes, slide overview ─────────── */
+@keyframes pres-slide-in {
+  from { opacity: 0; transform: scale(.965) translateY(6px); filter: blur(2px); }
+  to   { opacity: 1; transform: none; filter: none; }
+}
+body.dg-presenting .dg-canvas.pres-enter { animation: pres-slide-in .46s cubic-bezier(.2,.7,.2,1); }
+.pres-bar .pres-btn.on { color: var(--c-accent); background: var(--c-accent-dim); }
+.pres-notes {
+  position: fixed; left: 50%; bottom: calc(76px + var(--safe-b, 0px)); transform: translateX(-50%);
+  width: min(720px, calc(100vw - 32px)); z-index: 60;
+  background: color-mix(in srgb, var(--c-panel-2) 94%, transparent); backdrop-filter: blur(14px) saturate(1.3);
+  border: 1px solid var(--c-line); border-radius: 14px; box-shadow: 0 16px 40px rgba(var(--c-shadow-rgb), .35);
+  display: flex; flex-direction: column; overflow: hidden; font-family: var(--font);
+}
+.pres-notes-head { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px 4px 14px; font-size: 11px; font-weight: 600; letter-spacing: .3px; color: var(--c-text-mute); text-transform: uppercase; }
+.pres-notes-text {
+  border: 0; outline: none; resize: vertical; min-height: 96px; max-height: 40vh; padding: 6px 14px 14px;
+  background: transparent; color: var(--c-text); font: 15px/1.55 var(--font);
+}
+.pres-overview {
+  position: fixed; inset: 0; z-index: 70; background: rgba(6, 10, 16, .82); backdrop-filter: blur(8px);
+  overflow: auto; padding: 48px 32px; animation: m-fade-in .18s ease-out;
+}
+.pres-overview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 18px; max-width: 1500px; margin: 0 auto; }
+.pres-thumb {
+  all: unset; cursor: pointer; display: flex; flex-direction: column; gap: 6px; border-radius: 10px; padding: 6px;
+  transition: transform .15s ease, background .15s ease;
+}
+.pres-thumb:hover { transform: translateY(-2px); background: rgba(255, 255, 255, .06); }
+.pres-thumb:focus-visible { outline: 2px solid var(--c-accent); }
+.pres-thumb.on .pres-thumb-img { box-shadow: 0 0 0 2px var(--c-accent), 0 10px 30px rgba(0, 0, 0, .4); }
+.pres-thumb-img { aspect-ratio: 16 / 10; background: #fff; border-radius: 6px; overflow: hidden; box-shadow: 0 8px 24px rgba(0, 0, 0, .35); }
+.pres-thumb-img img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.pres-thumb-label { color: #d9e2ee; font: 12px var(--font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pres-thumb-label b { color: #7fb4ff; margin-right: 4px; font-variant-numeric: tabular-nums; }

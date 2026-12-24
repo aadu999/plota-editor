@@ -1,0 +1,215 @@
+.dg-canvas-wrap { position: relative; width: 100%; height: 100%; overflow: hidden; }
+.dg-svg { position: relative; width: 100%; height: 100%; display: block; touch-action: none; overflow: hidden; user-select: none; -webkit-user-select: none; }
+/* definitions only (markers, the banner gradient, the shadow filter) */
+.dg-ground { position: absolute; left: 0; top: 0; width: 0; height: 0; overflow: hidden; }
+.dg-grid { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+.dg-camera { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; }
+.dg-scene { position: absolute; left: 0; top: 0; display: block; overflow: visible; }
+/* text at the font's own advances, the ones `style/interMetrics.ts` measures
+   (not hinted and snapped per glyph to whole pixels) */
+.dg-scene text { text-rendering: geometricPrecision; }
+.dg-text-edit {
+  position: absolute; display: flex; flex-direction: column; gap: 2px;
+  z-index: 40; pointer-events: auto;
+  /* small shapes (diamonds, pills) inset to almost nothing — keep the box usable */
+  min-width: 148px; min-height: 44px;
+  padding: 4px 6px;
+  border-radius: 8px;
+  border: 1.5px solid #2C7BE5;
+  background: color-mix(in srgb, #FFFFFF 94%, transparent);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 0 0 3px rgba(44, 123, 229, 0.14), 0 8px 22px rgba(15, 23, 42, 0.12);
+}
+.dg-text-edit textarea {
+  width: 100%; resize: none; border: none; outline: none;
+  border-radius: 4px; background: transparent;
+  padding: 2px 4px; line-height: 1.3; overflow: hidden;
+}
+.dg-text-edit textarea::placeholder {
+  color: #94A3B8;
+  opacity: 0.72;
+}
+/* the title absorbs the slack so the box fills its minimum height; both
+   textareas get an inline min-height from the auto-grow pass, so neither is
+   ever clipped mid-word */
+.dg-text-edit > textarea { flex: 1 1 auto; }
+.dg-text-edit .dg-body {
+  flex: 0 0 auto;
+  border-top: 1px dashed rgba(44, 123, 229, 0.24);
+  border-radius: 0;
+  padding-top: 4px;
+  margin-top: 1px;
+}
+
+/* The format bar floats clear of the box: inside the flex column it sat on top
+   of the node's own text and stole height from the textareas. */
+.dg-text-edit .dg-fmt-bar {
+  position: absolute; left: 50%; transform: translateX(-50%); margin: 0; z-index: 2; width: max-content;
+}
+.dg-text-edit .dg-fmt-bar.dg-fmt-above { bottom: calc(100% + 8px); }
+.dg-text-edit .dg-fmt-bar.dg-fmt-below { top: calc(100% + 8px); }
+
+/* ── connector flow animation (mirrored in io/exportSvg.ts) ── */
+@keyframes dg-flow-dash {
+  from { stroke-dashoffset: 0; }
+  to   { stroke-dashoffset: -16; }
+}
+@keyframes dg-flow-pulse {
+  from { stroke-dashoffset: 24; }
+  to   { stroke-dashoffset: -76; }
+}
+@keyframes dg-flow-pkt {
+  from { stroke-dashoffset: 0; }
+  to   { stroke-dashoffset: -33.333; }
+}
+@keyframes dg-flow-pkt-seq {
+  0%   { stroke-dashoffset: 0; opacity: 0; }
+  5%   { opacity: 1; }
+  35%  { stroke-dashoffset: -100; opacity: 1; }
+  40%  { stroke-dashoffset: -100; opacity: 0; }
+  100% { stroke-dashoffset: -100; opacity: 0; }
+}
+@keyframes dg-flow-pulse-seq {
+  0%   { stroke-dashoffset: 24; opacity: 0; }
+  6%   { opacity: 0.45; }
+  36%  { stroke-dashoffset: -100; opacity: 0.45; }
+  42%  { stroke-dashoffset: -100; opacity: 0; }
+  100% { stroke-dashoffset: -100; opacity: 0; }
+}
+@keyframes dg-flow-pkt-rev {
+  from { stroke-dashoffset: -50; }
+  to   { stroke-dashoffset: 0; }
+}
+.dg-flow-dash {
+  stroke-dasharray: 5 11;
+  animation: dg-flow-dash 0.9s linear infinite;
+  pointer-events: none;
+}
+.dg-flow-pulse {
+  stroke-dasharray: 24 76;
+  animation: dg-flow-pulse 1.5s linear infinite;
+  pointer-events: none;
+}
+.dg-flow-pkt {
+  stroke-dasharray: 0.1 33.233;
+  animation: dg-flow-pkt 1.6s linear infinite;
+  pointer-events: none;
+}
+.dg-flow-pkt-seq {
+  stroke-dasharray: 0.1 99.9;
+  animation: dg-flow-pkt-seq 3.6s linear infinite;
+  animation-fill-mode: backwards;
+  pointer-events: none;
+}
+.dg-flow-pulse-seq {
+  stroke-dasharray: 24 100;
+  animation: dg-flow-pulse-seq 3.6s linear infinite;
+  animation-fill-mode: backwards;
+  pointer-events: none;
+}
+.dg-flow-pkt-rev {
+  stroke-dasharray: 0.1 49.9;
+  animation: dg-flow-pkt-rev 2.1s linear infinite;
+  animation-delay: -0.9s;
+  pointer-events: none;
+}
+.dg-flow-bidir {
+  animation-direction: alternate;
+  animation-timing-function: ease-in-out;
+}
+.dg-flow-ret {
+  animation-duration: 2.3s;
+  opacity: 0.6;
+}
+/* comet: a glowing trail with a bright head, a ripple where it lands */
+@keyframes dg-flow-comet-trail {
+  0%   { stroke-dashoffset: 26; opacity: 0; }
+  4%   { opacity: 0.8; }
+  34%  { stroke-dashoffset: -100; opacity: 0.8; }
+  40%  { stroke-dashoffset: -100; opacity: 0; }
+  100% { stroke-dashoffset: -100; opacity: 0; }
+}
+@keyframes dg-flow-comet-head {
+  0%   { stroke-dashoffset: 4; opacity: 0; }
+  4%   { opacity: 1; }
+  34%  { stroke-dashoffset: -122; opacity: 1; }
+  38%  { stroke-dashoffset: -122; opacity: 0; }
+  100% { stroke-dashoffset: -122; opacity: 0; }
+}
+@keyframes dg-flow-ripple {
+  0%, 30% { r: 2px; opacity: 0; stroke-width: 2.4px; }
+  33%     { r: 3px; opacity: 0.9; }
+  52%     { r: 18px; opacity: 0; stroke-width: 0.6px; }
+  100%    { r: 18px; opacity: 0; }
+}
+@keyframes dg-flow-spark {
+  0%, 31% { opacity: 0; r: 0px; }
+  34%     { opacity: 1; r: 4.5px; }
+  46%     { opacity: 0; r: 1px; }
+  100%    { opacity: 0; r: 0px; }
+}
+@keyframes dg-flow-wire {
+  0%   { opacity: 0; }
+  6%   { opacity: 0.5; }
+  36%  { opacity: 0.32; }
+  56%  { opacity: 0; }
+  100% { opacity: 0; }
+}
+@keyframes dg-flow-comet-trail-free { from { stroke-dashoffset: 26; } to { stroke-dashoffset: -100; } }
+@keyframes dg-flow-comet-head-free  { from { stroke-dashoffset: 4; }  to { stroke-dashoffset: -122; } }
+.dg-flow-comet-trail {
+  stroke-dasharray: 26 100;
+  animation: dg-flow-comet-trail 3.6s cubic-bezier(.45,.05,.35,1) infinite backwards;
+  filter: blur(3px);
+  pointer-events: none;
+}
+.dg-flow-comet-head {
+  stroke-dasharray: 4 122;
+  animation: dg-flow-comet-head 3.6s cubic-bezier(.45,.05,.35,1) infinite backwards;
+  pointer-events: none;
+}
+.dg-flow-comet-trail.dg-flow-free { animation: dg-flow-comet-trail-free 1.9s cubic-bezier(.45,.05,.35,1) infinite; opacity: 0.8; }
+.dg-flow-comet-head.dg-flow-free  { animation: dg-flow-comet-head-free 1.9s cubic-bezier(.45,.05,.35,1) infinite; }
+.dg-flow-wire { animation: dg-flow-wire 3.6s ease-out infinite backwards; opacity: 0; pointer-events: none; }
+.dg-flow-ripple { fill: none; animation: dg-flow-ripple 3.6s ease-out infinite backwards; pointer-events: none; }
+.dg-flow-spark  { animation: dg-flow-spark 3.6s ease-out infinite backwards; pointer-events: none; }
+.dg-scene[data-gesturing="true"] .dg-flow-wire,
+body.dg-flow-paused .dg-flow-wire,
+.dg-scene[data-gesturing="true"] .dg-flow-comet-trail,
+.dg-scene[data-gesturing="true"] .dg-flow-comet-head,
+.dg-scene[data-gesturing="true"] .dg-flow-ripple,
+.dg-scene[data-gesturing="true"] .dg-flow-spark,
+body.dg-flow-paused .dg-flow-comet-trail,
+body.dg-flow-paused .dg-flow-comet-head,
+body.dg-flow-paused .dg-flow-ripple,
+body.dg-flow-paused .dg-flow-spark,
+.dg-scene[data-gesturing="true"] .dg-flow-dash,
+.dg-scene[data-gesturing="true"] .dg-flow-pulse,
+.dg-scene[data-gesturing="true"] .dg-flow-pkt,
+.dg-scene[data-gesturing="true"] .dg-flow-pkt-seq,
+.dg-scene[data-gesturing="true"] .dg-flow-pulse-seq,
+.dg-scene[data-gesturing="true"] .dg-flow-pkt-rev,
+body.dg-flow-paused .dg-flow-dash,
+body.dg-flow-paused .dg-flow-pulse,
+body.dg-flow-paused .dg-flow-pkt,
+body.dg-flow-paused .dg-flow-pkt-seq,
+body.dg-flow-paused .dg-flow-pulse-seq,
+body.dg-flow-paused .dg-flow-pkt-rev {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dg-flow-wire,
+  .dg-flow-comet-trail,
+  .dg-flow-comet-head,
+  .dg-flow-ripple,
+  .dg-flow-spark,
+  .dg-flow-dash,
+  .dg-flow-pulse,
+  .dg-flow-pkt,
+  .dg-flow-pkt-seq,
+  .dg-flow-pulse-seq,
+  .dg-flow-pkt-rev {
+    animation: none !important;
+    opacity: 0 !important;
+  }
+}

@@ -1,0 +1,16 @@
+stages:
+  - validate
+  - deploy
+
+lint:
+  stage: validate
+  image: mcr.microsoft.com/azure-cli
+  script:
+    - az bicep build --file infra/main.bicep
+
+deploy:
+  stage: deploy
+  image: mcr.microsoft.com/azure-cli
+  environment: production
+  script:
+    - az deployment group create --resource-group contoso --template-file infra/main.bicep

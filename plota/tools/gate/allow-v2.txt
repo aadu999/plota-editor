@@ -1,0 +1,8 @@
+# feat/compiler-and-mcp-v2 merged onto feat/layout-compiler-phase1 (557499d): overall 4.47 -> 4.21,
+# 13 better; these are the stated trades (follow-ups in PROGRESS.md, row V2-MERGE)
+x-microservices-td-3
+auth
+x-runbook-td-2
+x-erd-td-1
+time:dense
+time:gen-flow-td

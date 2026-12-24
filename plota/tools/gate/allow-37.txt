@@ -1,0 +1,18 @@
+gen-arch-a
+ecommerce
+x-cicd-lr-2
+gen-arch-c
+time:gen-arch-c
+# M25 trades (no shared tracks): overall review 5.75 -> 5.03, no class worse, 16 better / 5 worse.
+# gen-arch-a, ecommerce, x-cicd-lr-2, gen-arch-c: separated fan lanes sit 3-9 px apart (doubled) or cross once more.
+# time:gen-arch-c: 761 -> ~1070 ms, the stub pass separates fans it used to leave merged; corpus total unchanged.
+# M26 (compiler constructor per chart + structural stages), accepted by the product owner on 2026-10-07:
+# review 4.95 -> 4.40 (10 better, 0 worse) for corpus time 8107 -> 9194 ms (1.13x); the next phase is speed
+# (incremental global router, a cheap pre-check before building the compiler candidate).
+# Speed phase (A0 PRs 7.3-7.9): the five time exceptions of M26 (time:ecommerce, time:gen-arch-td-a,
+# time:gen-arch-td-b, time:gen-flow-td, time:total) removed — the gate passes without them.
+# Design decisions (label gap 6-10 px, theme frame radius, scored design terms), accepted by the
+# product owner on 2026-10-12: erd +0.06 from one chart (x-erd-td-3 6.38 -> 6.78), which the
+# compiler re-arranged when labels moved (2 crossings and a doubled line removed; two new
+# design-term penalties the compiler does not yet see). Under the previous ruler erd improves.
+class:erd

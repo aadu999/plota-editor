@@ -1,0 +1,9 @@
+ppu-paddle-ocr 6.7.1 (MIT, PT. Perkasa Pilar Utama), web entry and its imports only.
+Vendored instead of installed: its package.json requires onnxruntime-web ^1.23.2 and
+onnxruntime-react-native as peers, which cannot coexist with @imgly/background-removal's
+exact onnxruntime-web 1.21.0 peer (npm ci fails with ERESOLVE).
+Patches (re-apply with docs/internal/vision/vendor-paddle.mjs <dst> <unpacked package>):
+  - imports onnxruntime-web/wasm (the app's runtime and its configured wasm);
+  - web/platform.web.js: loadResource accepts bytes only (never fetches);
+    applyDefaultWasmPaths is a no-op (no jsDelivr default).
+Files: 29

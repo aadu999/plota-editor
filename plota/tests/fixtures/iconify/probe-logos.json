@@ -1,0 +1,12 @@
+{
+  "prefix": "logos",
+  "icons": {
+    "aws-lambda": { "body": "<path fill='#d9a741' d='M0 0h24v24H0z'/>", "width": 24, "height": 24 }
+  },
+  "aliases": {
+    "aws-lambda-icon": { "parent": "aws-lambda" }
+  },
+  "not_found": ["aws-lambda-service", "aws-lambdaa"],
+  "width": 24,
+  "height": 24
+}

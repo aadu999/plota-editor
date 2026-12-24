@@ -1,0 +1,1016 @@
+{
+  "theme": "aero",
+  "meta": {
+    "id": "plota_template_showcase",
+    "title": "Plota presentation template",
+    "footer": "Plota  |  Presentation template  |  Public"
+  },
+  "slides": [
+    {
+      "layout": "cover",
+      "kicker": "Plota",
+      "title": "Plota platform overview",
+      "subtitle": "How diagrams, documents and presentations are built, checked and shared from one engine",
+      "byline": "Product and engineering\nPlota presentation template · 2026"
+    },
+    {
+      "layout": "agenda",
+      "kicker": "Agenda",
+      "title": "Six chapters, from the engine to the roadmap",
+      "items": [
+        "Why Plota | Diagrams that stay correct as the system changes",
+        "Engine | One document model and one renderer for every surface",
+        "Authoring | Editor, command line, MCP tools and the Copilot",
+        "Quality | Layout, routing and the review score",
+        "Delivery | Exports, share links and interactive HTML",
+        "Roadmap | Presentations, collaboration and what comes next"
+      ],
+      "pages": [
+        3,
+        6,
+        9,
+        13,
+        17,
+        20
+      ]
+    },
+    {
+      "layout": "section",
+      "number": 1,
+      "title": "Platform and architecture",
+      "subtitle": "One engine behind the editor, the command line and the MCP server",
+      "points": [
+        "Document model and pages",
+        "Layout compiler",
+        "Renderer parity",
+        "Surfaces that share one core"
+      ]
+    },
+    {
+      "layout": "statement",
+      "kicker": "In one sentence",
+      "badge": "Product principle",
+      "statement": "Every Plota surface draws the same document with the same engine — what you review is what ships.",
+      "support": "The editor, the command line and the MCP server import the same source modules, so a diagram rendered in a pipeline is identical to the one on screen and to the exported file."
+    },
+    {
+      "layout": "bullets",
+      "kicker": "Principles",
+      "title": "Four rules keep every slide readable at the back of the room",
+      "points": [
+        "One idea per slide, stated as a full-sentence title",
+        "Numbers carry a unit and a reference point",
+        "Colour has a job: structure, emphasis or status",
+        "Body text never drops below 16 px"
+      ],
+      "callout": {
+        "title": "The lint enforces it",
+        "body": "Overflow and off-slide text fail the build; contrast and tiny text are reported as warnings.",
+        "kind": "success",
+        "icon": "check"
+      }
+    },
+    {
+      "layout": "kpis",
+      "kicker": "At a glance",
+      "title": "A compact engine carrying every diagram surface",
+      "subtitle": "What a typical release contains",
+      "badge": "Illustrative",
+      "items": [
+        {
+          "value": "140+",
+          "label": "Agent tools",
+          "note": "Every editor action is also a tool an agent can call",
+          "color": "accent"
+        },
+        {
+          "value": "25",
+          "label": "Slide layouts",
+          "note": "Covers, diagrams, tables, charts and closing slides",
+          "color": "blue"
+        },
+        {
+          "value": "4",
+          "label": "Export formats",
+          "note": "SVG, PNG, PDF and interactive offline HTML",
+          "color": "violet"
+        },
+        {
+          "value": "1",
+          "label": "Document model",
+          "note": "Shared by the editor, the command line and the server",
+          "color": "green"
+        }
+      ],
+      "points": [
+        "Pages, notes, badges and flow animation travel inside one .diagram.json file.",
+        "Exports embed the measured Inter faces, so text wraps the same everywhere."
+      ],
+      "takeaway": "One model and one renderer keep the canvas, the export and the review in agreement.",
+      "takeaway_color": "primary"
+    },
+    {
+      "layout": "metric",
+      "kicker": "One number",
+      "title": "Nine in ten diagrams pass review on the first build",
+      "badge": "Illustrative",
+      "value": "92%",
+      "label": "First-build pass rate",
+      "body": "Share of diagrams that score clean or fair in the automatic review without a single manual edit.",
+      "progress": 92,
+      "color": "accent",
+      "points": [
+        "Measured on the bundled figure library",
+        "Crossings and overlaps are the two defects that remain",
+        "The review runs inside every build call"
+      ]
+    },
+    {
+      "layout": "cards",
+      "kicker": "Design decisions",
+      "title": "Six decisions keep diagrams correct as they grow",
+      "badge": "Architecture",
+      "style": "accent",
+      "items": [
+        {
+          "title": "Single source of truth",
+          "body": "The canvas, every export and every agent read and write the same document model.",
+          "icon": "db",
+          "color": "accent",
+          "tag": "Core"
+        },
+        {
+          "title": "Deterministic layout",
+          "body": "The layout compiler draws the same picture for the same input, every time.",
+          "icon": "sitemap",
+          "color": "blue",
+          "tag": "Core"
+        },
+        {
+          "title": "Measured text",
+          "body": "Line breaks use real font advances, so labels never spill out of their shapes.",
+          "icon": "rule",
+          "color": "violet",
+          "tag": "Core"
+        },
+        {
+          "title": "Orthogonal routing",
+          "body": "Connectors route around shapes with explicit ports, clean bends and hops.",
+          "icon": "route",
+          "color": "teal",
+          "tag": "Routing"
+        },
+        {
+          "title": "Review built in",
+          "body": "Every build returns a score and the defects that would lower it, with fixes.",
+          "icon": "check",
+          "color": "green",
+          "tag": "Quality"
+        },
+        {
+          "title": "Offline first",
+          "body": "The editor and the command line run without a network; nothing leaves the machine.",
+          "icon": "shield",
+          "color": "amber",
+          "tag": "Privacy"
+        }
+      ]
+    },
+    {
+      "layout": "process",
+      "kicker": "Build pipeline",
+      "title": "Five stages turn a description into a finished diagram",
+      "subtitle": "Each stage hands a validated result to the next",
+      "badge": "How it works",
+      "lane": "Build path · plota render",
+      "steps": [
+        {
+          "title": "Parse",
+          "body": "Read Mermaid, JSON, the DSL or plain prose into one graph.",
+          "icon": "search",
+          "color": "accent"
+        },
+        {
+          "title": "Lay out",
+          "body": "The compiler places every node on a grid with no overlaps.",
+          "icon": "sitemap",
+          "color": "accent"
+        },
+        {
+          "title": "Route",
+          "body": "Orthogonal connectors with ports, hops and readable labels.",
+          "icon": "route",
+          "color": "blue"
+        },
+        {
+          "title": "Review",
+          "body": "Score crossings, overlaps and label fit, then apply fixes.",
+          "icon": "check",
+          "color": "violet"
+        },
+        {
+          "title": "Export",
+          "body": "SVG, PNG, PDF or interactive HTML with the fonts embedded.",
+          "icon": "rocket",
+          "color": "green"
+        }
+      ],
+      "note": "Every stage is deterministic, so the same source always produces the same file — a diagram can be rebuilt in a pipeline and compared byte for byte with the last release.",
+      "takeaway": "Nothing is exported until the review stage has measured the drawing."
+    },
+    {
+      "layout": "steps",
+      "kicker": "Method",
+      "title": "From an outline to a finished deck in four steps",
+      "steps": [
+        {
+          "title": "Write the storyline",
+          "body": "Audience, goal and one assertion per slide, before any layout is chosen.",
+          "icon": "lightbulb",
+          "color": "accent"
+        },
+        {
+          "title": "Pick layouts",
+          "body": "Let the outline planner choose, or name a layout where the job of the slide is clear.",
+          "icon": "layers"
+        },
+        {
+          "title": "Build and lint",
+          "body": "One call builds every slide, measures the text and reports overflow, overlap and contrast.",
+          "icon": "cogs"
+        },
+        {
+          "title": "Present or export",
+          "body": "Present in the editor, or export one offline HTML file, JSON or SVG per slide.",
+          "icon": "play",
+          "color": "green"
+        }
+      ]
+    },
+    {
+      "layout": "architecture",
+      "kicker": "Runtime topology",
+      "title": "Three surfaces share one engine and one document",
+      "subtitle": "Numbered markers map to the notes panel",
+      "badge": "Architecture",
+      "zones": [
+        {
+          "at": [
+            0,
+            0,
+            8,
+            6
+          ],
+          "label": "Plota engine",
+          "color": "accent"
+        },
+        {
+          "at": [
+            8,
+            0,
+            4,
+            6
+          ],
+          "label": "Clients",
+          "color": "blue"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "editor",
+          "at": [
+            0,
+            0,
+            4,
+            2
+          ],
+          "title": "Editor",
+          "sub": "browser canvas",
+          "icon": "laptop",
+          "color": "accent"
+        },
+        {
+          "id": "model",
+          "at": [
+            4,
+            0,
+            4,
+            2
+          ],
+          "title": "Document model",
+          "sub": "pages and shapes",
+          "icon": "layers",
+          "color": "accent",
+          "marker": 1
+        },
+        {
+          "id": "layout",
+          "at": [
+            0,
+            2,
+            4,
+            2
+          ],
+          "title": "Layout compiler",
+          "sub": "grid and routing",
+          "icon": "sitemap",
+          "color": "violet",
+          "marker": 2,
+          "marker_color": "violet"
+        },
+        {
+          "id": "render",
+          "at": [
+            4,
+            2,
+            4,
+            2
+          ],
+          "title": "Renderer",
+          "sub": "SVG · PNG · PDF",
+          "icon": "file",
+          "color": "accent",
+          "variant": "soft"
+        },
+        {
+          "id": "mcp",
+          "at": [
+            4,
+            4,
+            4,
+            2
+          ],
+          "title": "MCP server",
+          "sub": "stdio · HTTP",
+          "icon": "api",
+          "color": "primary",
+          "variant": "dark",
+          "marker": 3
+        },
+        {
+          "id": "agent",
+          "at": [
+            8,
+            2,
+            4,
+            2
+          ],
+          "title": "AI agent",
+          "sub": "tool calls",
+          "icon": "robot",
+          "color": "blue",
+          "variant": "dark"
+        }
+      ],
+      "links": [
+        {
+          "from": "editor",
+          "to": "model"
+        },
+        {
+          "from": "model",
+          "to": "layout",
+          "sides": "sn",
+          "label": "layout"
+        },
+        {
+          "from": "layout",
+          "to": "render",
+          "label": "draws"
+        },
+        {
+          "from": "render",
+          "to": "mcp",
+          "sides": "sn",
+          "label": "export"
+        },
+        {
+          "from": "mcp",
+          "to": "agent",
+          "sides": "es",
+          "label": "tools",
+          "color": "blue",
+          "width": 2
+        }
+      ],
+      "notes": [
+        {
+          "title": "One model",
+          "body": "Every surface edits the same pages, shapes and connectors, so nothing drifts.",
+          "color": "red"
+        },
+        {
+          "title": "Same input, same drawing",
+          "body": "Layout is deterministic, so a change to the source gives a small diff.",
+          "color": "violet"
+        },
+        {
+          "title": "Agent surface",
+          "body": "Each editor action is a tool an agent can call, with undo and review.",
+          "color": "amber"
+        }
+      ]
+    },
+    {
+      "layout": "diagram",
+      "kicker": "Live diagram",
+      "title": "A real Plota diagram sits on the slide, laid out automatically",
+      "badge": "Mermaid",
+      "mermaid": "flowchart LR\n  subgraph Clients\n    A[Editor]\n    B[Command line]\n  end\n  A --> C[Engine]\n  B --> C\n  C --> D[(Document)]\n  C --> E[Exports]",
+      "points": [
+        "Written as Mermaid in the deck spec",
+        "Laid out and routed by the engine",
+        "Painted in the deck theme"
+      ]
+    },
+    {
+      "layout": "sequence",
+      "kicker": "Agent round trip",
+      "title": "One tool call builds, reviews and exports a diagram",
+      "subtitle": "What happens when an agent asks for a diagram",
+      "badge": "How it works",
+      "participants": [
+        {
+          "name": "Agent",
+          "icon": "robot",
+          "color": "primary"
+        },
+        {
+          "name": "MCP server",
+          "icon": "server",
+          "color": "primary"
+        },
+        {
+          "name": "Engine",
+          "icon": "cogs",
+          "color": "blue"
+        },
+        {
+          "name": "Storage",
+          "icon": "hdd",
+          "color": "accent"
+        }
+      ],
+      "messages": [
+        {
+          "from": "Agent",
+          "to": "Agent",
+          "label": "plan the diagram outline"
+        },
+        {
+          "from": "Agent",
+          "to": "MCP server",
+          "label": "render_diagram"
+        },
+        {
+          "from": "MCP server",
+          "to": "Engine",
+          "label": "compile + layout"
+        },
+        {
+          "from": "Engine",
+          "to": "MCP server",
+          "label": "document · score",
+          "reply": true,
+          "color": "accent"
+        },
+        {
+          "from": "MCP server",
+          "to": "Storage",
+          "label": "write .diagram.json"
+        },
+        {
+          "from": "Storage",
+          "to": "MCP server",
+          "label": "path",
+          "reply": true,
+          "color": "accent"
+        },
+        {
+          "from": "MCP server",
+          "to": "Engine",
+          "label": "export svg"
+        },
+        {
+          "from": "MCP server",
+          "to": "Agent",
+          "label": "downloadUrl · review",
+          "reply": true,
+          "color": "accent"
+        }
+      ],
+      "notes": [
+        {
+          "title": "One call",
+          "body": "Build, review and export happen in a single tool call, which saves tokens.",
+          "color": "violet"
+        },
+        {
+          "title": "Review in the reply",
+          "body": "The score and the top defects come back with the result; no extra call.",
+          "color": "amber"
+        },
+        {
+          "title": "Expiring links",
+          "body": "Over HTTP the file is served from a download link that expires.",
+          "color": "accent"
+        }
+      ],
+      "takeaway": "Agents get a finished, reviewed file from one call instead of dozens."
+    },
+    {
+      "layout": "table",
+      "kicker": "Surfaces",
+      "title": "Every surface reaches the same engine",
+      "subtitle": "Capabilities by entry point",
+      "badge": "Reference",
+      "widths": [
+        2.2,
+        3.4,
+        4.2,
+        1.2
+      ],
+      "header": [
+        "Surface",
+        "Entry point",
+        "Typical use",
+        "Offline"
+      ],
+      "rows": [
+        [
+          "Editor",
+          "Browser or single-file HTML",
+          "Draw, edit and present diagrams by hand",
+          "Yes"
+        ],
+        [
+          "Command line",
+          "plota render · plota deck",
+          "Build diagrams and decks in a pipeline",
+          "Yes"
+        ],
+        [
+          "MCP server",
+          "stdio or streamable HTTP",
+          "Let AI agents create and review diagrams",
+          "Yes"
+        ],
+        [
+          "Copilot",
+          "Editor side panel",
+          "Describe a change in words and apply it",
+          "Local"
+        ],
+        [
+          "Share link",
+          "URL fragment",
+          "Send a diagram without uploading a file",
+          "Yes"
+        ],
+        [
+          "Interactive HTML",
+          "Export menu",
+          "Animated flow, guided tour and focus mode",
+          "Yes"
+        ]
+      ],
+      "takeaway": "Pick the surface by who is drawing — the file format never changes.",
+      "takeaway_color": "primary"
+    },
+    {
+      "layout": "timeline",
+      "kicker": "Milestones",
+      "title": "From a diagram editor to a presentation tool",
+      "badge": "Roadmap",
+      "events": [
+        {
+          "date": "Phase 1",
+          "title": "Editor",
+          "body": "Canvas, shapes, connectors and the document model.",
+          "color": "mute"
+        },
+        {
+          "date": "Phase 2",
+          "title": "Layout compiler",
+          "body": "Deterministic layout with orthogonal routing.",
+          "color": "accent"
+        },
+        {
+          "date": "Phase 3",
+          "title": "MCP server",
+          "body": "Every editor action exposed as an agent tool.",
+          "color": "accent"
+        },
+        {
+          "date": "Phase 4",
+          "title": "Review",
+          "body": "A quality score with one-click fixes.",
+          "color": "green"
+        },
+        {
+          "date": "Phase 5",
+          "title": "Interactive HTML",
+          "body": "Flow animation, tours and focus, offline.",
+          "color": "violet"
+        },
+        {
+          "date": "Phase 6",
+          "title": "Presentations",
+          "body": "Slide layouts, themes and a presenter view.",
+          "color": "blue"
+        }
+      ]
+    },
+    {
+      "layout": "roadmap",
+      "kicker": "Plan",
+      "title": "Presentations ship first, collaboration follows",
+      "badge": "Roadmap",
+      "phases": [
+        "Now",
+        "Next",
+        "Later"
+      ],
+      "lanes": [
+        "Engine",
+        "Editor",
+        "Agents"
+      ],
+      "items": [
+        {
+          "lane": "Engine",
+          "phase": "Now",
+          "title": "New layouts and themes",
+          "status": "now"
+        },
+        {
+          "lane": "Engine",
+          "phase": "Next",
+          "title": "Charts with two series",
+          "status": "next"
+        },
+        {
+          "lane": "Editor",
+          "phase": "Now",
+          "title": "Template picker",
+          "status": "done"
+        },
+        {
+          "lane": "Editor",
+          "phase": "Next",
+          "title": "Speaker view",
+          "status": "next"
+        },
+        {
+          "lane": "Editor",
+          "phase": "Later",
+          "title": "Live co-editing",
+          "status": "later"
+        },
+        {
+          "lane": "Agents",
+          "phase": "Now",
+          "title": "Outline mode",
+          "status": "now"
+        },
+        {
+          "lane": "Agents",
+          "phase": "Later",
+          "title": "Deck review score",
+          "status": "later"
+        }
+      ]
+    },
+    {
+      "layout": "comparison",
+      "kicker": "Why it matters",
+      "title": "From hand-placed drawings to diagrams that stay correct",
+      "badge": "Before → after",
+      "left": {
+        "label": "Before",
+        "title": "Drawings drift from the system",
+        "items": [
+          "Boxes moved by hand after every change",
+          "Labels overflow when the text is edited",
+          "Exports differ from what the screen shows",
+          "Reviews depend on someone noticing"
+        ]
+      },
+      "right": {
+        "label": "With Plota",
+        "title": "Diagrams rebuilt from source",
+        "items": [
+          "Layout recomputed from the source every time",
+          "Text measured with real font metrics",
+          "One renderer for the canvas and every export",
+          "Every build returns a review score"
+        ]
+      },
+      "takeaway": "Treat diagrams like code: rebuild them from source and review every change."
+    },
+    {
+      "layout": "tradeoff",
+      "kicker": "Decision",
+      "title": "Generating slides from a spec is worth the constraint",
+      "option": "Spec-driven decks",
+      "pros": [
+        "Every slide lines up on one grid",
+        "Text is measured, so nothing overflows",
+        "Agents write content, never coordinates",
+        "Theme changes restyle the whole deck"
+      ],
+      "cons": [
+        "Free-form placement needs the architecture layout",
+        "Very dense slides must be split",
+        "Brand fonts fall back to Inter when missing"
+      ],
+      "verdict": "Adopt for generated and recurring decks; keep the editor for one-off visual pages."
+    },
+    {
+      "layout": "chart",
+      "kicker": "Where time goes",
+      "title": "Routing takes the largest share of a build",
+      "subtitle": "Time per stage for a typical diagram",
+      "badge": "Illustrative",
+      "axis": "Milliseconds per build",
+      "data": [
+        {
+          "label": "Connector routing",
+          "value": 420,
+          "highlight": true
+        },
+        {
+          "label": "Layout",
+          "value": 310
+        },
+        {
+          "label": "Text measurement",
+          "value": 120
+        },
+        {
+          "label": "Review",
+          "value": 90
+        },
+        {
+          "label": "Export",
+          "value": 60
+        }
+      ],
+      "insight": {
+        "value": "42 %",
+        "label": "of build time is routing",
+        "body": "Connector routing searches for clean paths around every shape — the first place to optimise for very large diagrams."
+      },
+      "takeaway": "Optimise routing first; the other stages are already fast."
+    },
+    {
+      "layout": "dashboard",
+      "kicker": "At a glance",
+      "title": "Exports got faster as the routing work landed",
+      "badge": "Illustrative",
+      "kpis": [
+        {
+          "value": "1.2 s",
+          "label": "Median build"
+        },
+        {
+          "value": "-38%",
+          "label": "Routing time",
+          "color": "green"
+        },
+        {
+          "value": "16",
+          "label": "Chart types",
+          "color": "amber"
+        }
+      ],
+      "charts": [
+        {
+          "type": "line",
+          "title": "Build time, ms",
+          "data": {
+            "categories": [
+              "W1",
+              "W2",
+              "W3",
+              "W4",
+              "W5",
+              "W6"
+            ],
+            "series": [
+              {
+                "name": "p50",
+                "values": [
+                  1900,
+                  1750,
+                  1500,
+                  1380,
+                  1260,
+                  1200
+                ]
+              },
+              {
+                "name": "p95",
+                "values": [
+                  3400,
+                  3100,
+                  2700,
+                  2500,
+                  2300,
+                  2150
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "type": "donut",
+          "title": "Where time goes",
+          "unit": "ms",
+          "data": {
+            "categories": [
+              "Routing",
+              "Layout",
+              "Text",
+              "Export"
+            ],
+            "values": [
+              420,
+              310,
+              120,
+              60
+            ]
+          }
+        },
+        {
+          "type": "bar",
+          "title": "Diagrams per day",
+          "data": {
+            "categories": [
+              "Mon",
+              "Tue",
+              "Wed",
+              "Thu",
+              "Fri"
+            ],
+            "values": [
+              120,
+              160,
+              150,
+              190,
+              210
+            ]
+          }
+        }
+      ],
+      "takeaway": "Routing is still the biggest slice: it is where the next win is"
+    },
+    {
+      "layout": "matrix",
+      "kicker": "Risk heat map",
+      "title": "Likelihood × impact puts scale and fonts in the red corner",
+      "badge": "Risk review",
+      "rows": [
+        "Almost certain",
+        "Likely",
+        "Possible",
+        "Unlikely"
+      ],
+      "cols": [
+        "Minor",
+        "Moderate",
+        "Major",
+        "Severe"
+      ],
+      "x_label": "Impact",
+      "items": [
+        {
+          "id": "R1",
+          "row": "Almost certain",
+          "col": "Severe",
+          "label": "Very large diagrams slow down routing",
+          "color": "red"
+        },
+        {
+          "id": "R2",
+          "row": "Likely",
+          "col": "Severe",
+          "label": "Missing brand fonts change line breaks",
+          "color": "red"
+        },
+        {
+          "id": "R3",
+          "row": "Likely",
+          "col": "Major",
+          "label": "Hand edits break generated layouts",
+          "color": "amber"
+        },
+        {
+          "id": "R4",
+          "row": "Possible",
+          "col": "Major",
+          "label": "Exports differ between browsers",
+          "color": "amber"
+        },
+        {
+          "id": "R5",
+          "row": "Possible",
+          "col": "Moderate",
+          "label": "Agents call too many small tools",
+          "color": "violet"
+        },
+        {
+          "id": "R6",
+          "row": "Unlikely",
+          "col": "Moderate",
+          "label": "Share links exceed the URL length",
+          "color": "blue"
+        }
+      ],
+      "takeaway": "Address the red corner first: both risks have known mitigations.",
+      "takeaway_color": "red"
+    },
+    {
+      "layout": "code",
+      "kicker": "Deck spec",
+      "title": "A deck is a short JSON spec, not coordinates",
+      "badge": "Example",
+      "file": "deck.json",
+      "code": "{\n  \"theme\": \"studio\",\n  \"meta\": { \"title\": \"Quarterly review\" },\n  \"slides\": [\n    { \"layout\": \"cover\",\n      \"title\": \"Quarterly review\" },\n    { \"layout\": \"kpis\",\n      \"title\": \"Growth held steady\",\n      \"items\": [{ \"value\": \"12 %\",\n                  \"label\": \"Growth\" }] }\n  ]\n}",
+      "notes": [
+        "Pick a layout per slide — the builder places every element on the grid.",
+        "Text is measured and shrunk to fit; anything still too long is reported.",
+        "plota deck spec.json -o deck.diagram.json builds and lints in one step."
+      ],
+      "takeaway": "Write the content; the layouts, the theme and the lint do the rest."
+    },
+    {
+      "layout": "team",
+      "kicker": "Owners",
+      "title": "Four owners, one per surface",
+      "people": [
+        {
+          "name": "Ada Lin",
+          "role": "Engine",
+          "body": "Layout compiler, routing and the review score.",
+          "color": "accent"
+        },
+        {
+          "name": "Sam Ortiz",
+          "role": "Editor",
+          "body": "Canvas, pages, presenting and templates.",
+          "color": "blue"
+        },
+        {
+          "name": "Priya Nair",
+          "role": "Agents",
+          "body": "MCP tools, skills and outline mode.",
+          "color": "violet"
+        },
+        {
+          "name": "Jon Berg",
+          "role": "Delivery",
+          "body": "Exports, share links and the HTML presenter.",
+          "color": "green"
+        }
+      ]
+    },
+    {
+      "layout": "image",
+      "kicker": "Screenshot",
+      "title": "The editor shows the same slide the export draws",
+      "caption": "Presenting from the editor",
+      "body": "Press F5 to present, G for the slide grid. Speaker notes stay on the presenter's screen.",
+      "points": [
+        "Slides are ordinary pages",
+        "Edit a slide by hand at any time"
+      ]
+    },
+    {
+      "layout": "quote",
+      "quote": "Write the content. Let the engine place it.",
+      "author": "Plota design principle",
+      "role": "Layouts, themes and lint are part of the build"
+    },
+    {
+      "layout": "closing",
+      "title": "Build it from source.\nReview it every time.",
+      "items": [
+        {
+          "title": "Start a deck",
+          "body": "Copy a template and edit the content."
+        },
+        {
+          "title": "Check it",
+          "body": "Lint reports overflow and contrast."
+        },
+        {
+          "title": "Present it",
+          "body": "Open it in Plota or export HTML."
+        }
+      ],
+      "byline": "Plota — diagrams and presentations from one engine",
+      "cta": "Open a template and replace the content"
+    }
+  ]
+}

@@ -1,0 +1,1092 @@
+flowchart LR
+
+%% =====================================================================
+%% BOOTSTRAPPED, DATA-EFFICIENT RL-BASED PHM ARCHITECTURE
+%% Aircraft Galley Inserts
+%% =====================================================================
+
+%% =====================================================================
+%% 1. AIRCRAFT AND GALLEY INSERT DATA SOURCES
+%% =====================================================================
+
+subgraph L1["1. AIRCRAFT GALLEY INSERT AND OPERATIONAL DATA SOURCES"]
+
+    direction TB
+
+    ASSET["Serialized Galley Insert<br/><br/>
+    Examples:<br/>
+    Oven<br/>
+    Coffee or beverage maker<br/>
+    Water boiler<br/>
+    Refrigerator or chiller<br/><br/>
+    Identity:<br/>
+    Part number<br/>
+    Serial number<br/>
+    Hardware and software version"]
+
+    ELEC["Electrical Inputs<br/><br/>
+    Voltage: V<br/>
+    Current: A<br/>
+    Power: W<br/>
+    Energy per cycle: Wh<br/>
+    Insulation or leakage indication"]
+
+    THERM["Thermal Inputs<br/><br/>
+    Internal temperature<br/>
+    Inlet and outlet temperature<br/>
+    Heating or cooling rate<br/>
+    Time to target temperature<br/>
+    Temperature overshoot"]
+
+    MECH["Mechanical and Process Inputs<br/><br/>
+    Pressure<br/>
+    Flow rate<br/>
+    Motor speed<br/>
+    Compressor state<br/>
+    Vibration<br/>
+    Door or valve state"]
+
+    CTRL["Controller and Diagnostic Inputs<br/><br/>
+    Built-in test codes<br/>
+    Fault codes<br/>
+    Reset events<br/>
+    Relay state<br/>
+    Heater state<br/>
+    Firmware version"]
+
+    USAGE["Usage Inputs<br/><br/>
+    Operating hours<br/>
+    Number of cycles<br/>
+    Cycle duration<br/>
+    Time since installation<br/>
+    Time since last maintenance<br/>
+    Repeated activation attempts"]
+
+    CONTEXT["Aircraft and Environmental Context<br/><br/>
+    Aircraft ID and configuration<br/>
+    Insert installation position<br/>
+    Flight phase<br/>
+    Route and sector duration<br/>
+    Cabin and ambient conditions<br/>
+    Ground or airborne status"]
+
+    CREW["Human-Generated Inputs<br/><br/>
+    Cabin crew defect report<br/>
+    Pilot technical log entry<br/>
+    Observed symptom<br/>
+    Odor or noise observation<br/>
+    Intermittent operation report"]
+
+    ASSET --- ELEC
+    ASSET --- THERM
+    ASSET --- MECH
+    ASSET --- CTRL
+    ASSET --- USAGE
+    ASSET --- CONTEXT
+    ASSET --- CREW
+end
+
+%% =====================================================================
+%% 2. EDGE ACQUISITION AND ON-AIRCRAFT PROCESSING
+%% =====================================================================
+
+subgraph L2["2. ON-AIRCRAFT OR LOCAL EDGE PROCESSING"]
+
+    direction TB
+
+    ACQ["Data Acquisition Adapter<br/><br/>
+    Samples equipment data<br/>
+    Converts protocol messages<br/>
+    Adds asset identifier<br/>
+    Adds UTC timestamp<br/>
+    Adds flight and installation context"]
+
+    TRIGGER_SAMPLE["Periodic Sampling Event<br/><br/>
+    Example:<br/>
+    Every 1 to 10 seconds while operating<br/>
+    Every 1 to 5 minutes while idle"]
+
+    TRIGGER_CYCLE["Operational Event Trigger<br/><br/>
+    Cycle started<br/>
+    Target temperature reached<br/>
+    Cycle completed<br/>
+    Door opened<br/>
+    Power interrupted"]
+
+    TRIGGER_FAULT["Fault Event Trigger<br/><br/>
+    New built-in test fault<br/>
+    Threshold exceeded<br/>
+    Abnormal reset<br/>
+    Cycle timeout<br/>
+    Unexpected shutdown"]
+
+    VALIDATE["Signal and Message Validation<br/><br/>
+    Range check<br/>
+    Unit check<br/>
+    Timestamp check<br/>
+    Sensor plausibility<br/>
+    Missing field detection<br/>
+    Duplicate detection<br/>
+    Rate-of-change validation"]
+
+    DQ{"Input Data<br/>Valid?"}
+
+    CLEAN["Preprocessing<br/><br/>
+    Noise filtering<br/>
+    Unit normalization<br/>
+    Time alignment<br/>
+    Resampling<br/>
+    Missing value handling<br/>
+    Outlier tagging"]
+
+    EDGE_FEATURE["Edge Feature Extraction<br/><br/>
+    Mean, minimum and maximum<br/>
+    RMS current<br/>
+    Temperature gradient<br/>
+    Time to target<br/>
+    Energy per cycle<br/>
+    Vibration statistics<br/>
+    Fault-code frequency"]
+
+    LOCAL_RULES["Approved Local Protection Rules<br/><br/>
+    Hard operating limits<br/>
+    Critical fault combinations<br/>
+    Sensor disagreement rules<br/>
+    Equipment shutdown indication<br/>
+    Mandatory escalation conditions"]
+
+    LOCAL_ALERT{"Critical Rule<br/>Triggered?"}
+
+    BUFFER["Store-and-Forward Buffer<br/><br/>
+    Retains data when disconnected<br/>
+    Sequence numbering<br/>
+    Data-integrity check<br/>
+    Retry and acknowledgement"]
+
+    COMMS["Secure Data Transfer<br/><br/>
+    Authenticated endpoint<br/>
+    Encryption in transit<br/>
+    Message integrity<br/>
+    Network availability handling<br/>
+    Bandwidth-aware batching"]
+
+    FALLBACK["Local Conservative Fallback<br/><br/>
+    Generate approved alert<br/>
+    Preserve raw evidence<br/>
+    Apply existing maintenance procedure<br/>
+    Do not depend on RL availability"]
+
+    TRIGGER_SAMPLE --> ACQ
+    TRIGGER_CYCLE --> ACQ
+    TRIGGER_FAULT --> ACQ
+
+    ACQ --> VALIDATE
+    VALIDATE --> DQ
+
+    DQ -->|Yes| CLEAN
+    DQ -->|No| FALLBACK
+
+    CLEAN --> EDGE_FEATURE
+    EDGE_FEATURE --> LOCAL_RULES
+    LOCAL_RULES --> LOCAL_ALERT
+
+    LOCAL_ALERT -->|No| BUFFER
+    LOCAL_ALERT -->|Yes| FALLBACK
+    FALLBACK --> BUFFER
+    BUFFER --> COMMS
+end
+
+%% =====================================================================
+%% 3. GROUND INGESTION AND DATA PLATFORM
+%% =====================================================================
+
+subgraph L3["3. GROUND INGESTION, STORAGE AND DATA MANAGEMENT"]
+
+    direction TB
+
+    API["Secure Ingestion Gateway<br/><br/>
+    Streaming telemetry endpoint<br/>
+    Batch file endpoint<br/>
+    Schema validation<br/>
+    Authentication and authorization<br/>
+    Message acknowledgement"]
+
+    EVENT_BUS["Event and Message Backbone<br/><br/>
+    Telemetry topic<br/>
+    Fault-event topic<br/>
+    Cycle-complete topic<br/>
+    Maintenance-event topic<br/>
+    Model-event topic"]
+
+    RAW["Immutable Raw Data Zone<br/><br/>
+    Original sensor messages<br/>
+    Original controller messages<br/>
+    Original timestamps<br/>
+    Source and checksum<br/>
+    Retention for investigation"]
+
+    TSDB["Time-Series Operational Store<br/><br/>
+    Sensor measurements<br/>
+    Calculated edge features<br/>
+    Cycle summaries<br/>
+    Fault-event sequences"]
+
+    ASSET_DB["Asset Configuration Store<br/><br/>
+    Aircraft to insert mapping<br/>
+    Part and serial number<br/>
+    Installation and removal dates<br/>
+    Hardware and software baseline<br/>
+    Applicability and configuration"]
+
+    MX_DB["Maintenance and Outcome Store<br/><br/>
+    Technical log<br/>
+    Work order<br/>
+    Troubleshooting action<br/>
+    Removed component<br/>
+    Shop finding<br/>
+    Confirmed failure mode<br/>
+    No-fault-found result"]
+
+    QUALITY["Central Data Quality Service<br/><br/>
+    Completeness score<br/>
+    Sensor-health score<br/>
+    Asset-linkage check<br/>
+    Timestamp consistency<br/>
+    Schema-conformance check<br/>
+    Label-confidence score"]
+
+    DATA_OK{"Minimum Data<br/>Quality Met?"}
+
+    QUARANTINE["Data Quarantine and Review<br/><br/>
+    Flag corrupted data<br/>
+    Flag identity mismatch<br/>
+    Request maintenance-data correction<br/>
+    Exclude from automated inference"]
+
+    FEATURE_PIPE["Central Feature Engineering<br/><br/>
+    Sliding-window features<br/>
+    Trend and slope features<br/>
+    Cross-sensor relationships<br/>
+    Cycle-to-cycle degradation<br/>
+    Fault-code sequences<br/>
+    Utilization and environment features"]
+
+    ONLINE_FS["Online Feature Store<br/><br/>
+    Latest feature vector by asset<br/>
+    Low-latency inference input<br/>
+    Feature timestamp<br/>
+    Feature lineage<br/>
+    Data-quality metadata"]
+
+    OFFLINE_FS["Offline Feature Store<br/><br/>
+    Point-in-time correct history<br/>
+    Training and validation datasets<br/>
+    Label provenance<br/>
+    Feature version<br/>
+    Dataset version"]
+
+    COMMS --> API
+    API --> EVENT_BUS
+
+    EVENT_BUS --> RAW
+    EVENT_BUS --> TSDB
+    EVENT_BUS --> ASSET_DB
+    EVENT_BUS --> MX_DB
+
+    RAW --> QUALITY
+    TSDB --> QUALITY
+    ASSET_DB --> QUALITY
+    MX_DB --> QUALITY
+
+    QUALITY --> DATA_OK
+    DATA_OK -->|No| QUARANTINE
+    DATA_OK -->|Yes| FEATURE_PIPE
+
+    FEATURE_PIPE --> ONLINE_FS
+    FEATURE_PIPE --> OFFLINE_FS
+end
+
+%% =====================================================================
+%% 4. ONLINE PHM INFERENCE
+%% =====================================================================
+
+subgraph L4["4. ONLINE PHM HEALTH ESTIMATION AND PROGNOSTICS"]
+
+    direction TB
+
+    INFER_TRIGGER["Inference Trigger Manager<br/><br/>
+    Trigger A: cycle completed<br/>
+    Trigger B: new fault received<br/>
+    Trigger C: health threshold crossed<br/>
+    Trigger D: periodic fleet evaluation<br/>
+    Trigger E: maintenance planning request"]
+
+    MODEL_INPUT["PHM Inference Input<br/><br/>
+    Asset identity and configuration<br/>
+    Latest sensor features<br/>
+    Degradation trend<br/>
+    Usage and environment<br/>
+    Fault and maintenance history<br/>
+    Data-quality indicators"]
+
+    ANOMALY["Normal-Behavior and Anomaly Model<br/><br/>
+    Output:<br/>
+    Anomaly score 0 to 1<br/>
+    Affected signal group<br/>
+    Deviation from healthy baseline<br/>
+    Change-point time"]
+
+    DIAG["Diagnostic Model<br/><br/>
+    Output:<br/>
+    Probable failure mode<br/>
+    Failure-mode probabilities<br/>
+    Supporting fault signatures<br/>
+    Diagnostic confidence"]
+
+    HEALTH["Health Index Estimator<br/><br/>
+    Output example:<br/>
+    Health index = 0.67<br/>
+    Trend = degrading<br/>
+    Degradation rate = 0.8 percent per cycle"]
+
+    PROG["Prognostic and RUL Model<br/><br/>
+    Output example:<br/>
+    Failure risk in 10 cycles = 18 percent<br/>
+    RUL estimate = 42 cycles<br/>
+    Prediction interval = 25 to 65 cycles"]
+
+    UNCERT["Uncertainty Estimator<br/><br/>
+    Epistemic uncertainty<br/>
+    Aleatoric uncertainty<br/>
+    Confidence interval<br/>
+    Model disagreement<br/>
+    Data coverage"]
+
+    OOD["Operational Domain and OOD Check<br/><br/>
+    Known insert variant?<br/>
+    Supported software version?<br/>
+    Feature range represented in training?<br/>
+    Valid environment and utilization range?"]
+
+    OOD_OK{"Inside Validated<br/>Model Domain?"}
+
+    STATE["RL State Constructor<br/><br/>
+    State S(t):<br/>
+    Health index<br/>
+    Failure probability<br/>
+    RUL distribution<br/>
+    Anomaly and diagnostic outputs<br/>
+    Usage and maintenance history<br/>
+    Available maintenance opportunity<br/>
+    Spares and labor context<br/>
+    Confidence and data quality"]
+
+    OOD_ESC["Out-of-Domain Fallback<br/><br/>
+    Suppress optimization recommendation<br/>
+    Apply approved rules<br/>
+    Notify engineering<br/>
+    Record OOD event for analysis"]
+
+    ONLINE_FS --> INFER_TRIGGER
+    INFER_TRIGGER --> MODEL_INPUT
+
+    MODEL_INPUT --> ANOMALY
+    MODEL_INPUT --> DIAG
+    MODEL_INPUT --> HEALTH
+    MODEL_INPUT --> PROG
+
+    ANOMALY --> UNCERT
+    DIAG --> UNCERT
+    HEALTH --> UNCERT
+    PROG --> UNCERT
+
+    UNCERT --> OOD
+    OOD --> OOD_OK
+
+    OOD_OK -->|Yes| STATE
+    OOD_OK -->|No| OOD_ESC
+end
+
+%% =====================================================================
+%% 5. RL MAINTENANCE DECISION OPTIMIZATION
+%% =====================================================================
+
+subgraph L5["5. CONSTRAINED RL MAINTENANCE DECISION ENGINE"]
+
+    direction TB
+
+    ACTION_SPACE["Approved Action Space A(t)<br/><br/>
+    A0: continue normal monitoring<br/>
+    A1: increase monitoring frequency<br/>
+    A2: run targeted diagnostic test<br/>
+    A3: inspect at next opportunity<br/>
+    A4: schedule repair or replacement<br/>
+    A5: escalate to engineering<br/><br/>
+    The agent cannot create new procedures"]
+
+    BASELINE["Approved Baseline Policy<br/><br/>
+    Existing maintenance rules<br/>
+    Engineering thresholds<br/>
+    Scheduled maintenance logic<br/>
+    Conservative fallback action"]
+
+    RL_POLICY["Versioned Offline RL Policy<br/><br/>
+    Input: state S(t)<br/>
+    Output: action-value distribution Q(S,A)<br/>
+    Method examples:<br/>
+    Contextual bandit<br/>
+    Conservative Q-learning<br/>
+    Batch-constrained RL<br/>
+    Constrained policy optimization"]
+
+    CANDIDATE["Candidate Decision Package<br/><br/>
+    Recommended action<br/>
+    Ranked alternatives<br/>
+    Expected risk reduction<br/>
+    Expected maintenance cost<br/>
+    Recommended execution window<br/>
+    Model confidence<br/>
+    Policy and model versions"]
+
+    REWARD_LOGIC["Long-Term Optimization Objective<br/><br/>
+    Reward for planned intervention<br/>
+    Reward for failure prevention<br/>
+    Reward for safe useful-life extension<br/>
+    Penalty for false alarm<br/>
+    Penalty for unnecessary removal<br/>
+    Penalty for missed failure<br/>
+    Penalty for operational disruption"]
+
+    STATE --> RL_POLICY
+    ACTION_SPACE --> RL_POLICY
+    BASELINE --> RL_POLICY
+    REWARD_LOGIC -. training objective .-> RL_POLICY
+    RL_POLICY --> CANDIDATE
+end
+
+%% =====================================================================
+%% 6. DETERMINISTIC SAFETY AND COMPLIANCE SHIELD
+%% =====================================================================
+
+subgraph L6["6. DETERMINISTIC SAFETY, COMPLIANCE AND DECISION GATING"]
+
+    direction TB
+
+    LIMITS["Approved Constraint Repository<br/><br/>
+    Operating limits<br/>
+    Mandatory inspection requirements<br/>
+    Fault-code restrictions<br/>
+    Configuration restrictions<br/>
+    Deferral limitations<br/>
+    Approved maintenance instructions"]
+
+    SAFETY["Safety Shield Evaluation<br/><br/>
+    Verify action applicability<br/>
+    Verify hard limits<br/>
+    Verify configuration<br/>
+    Verify confidence threshold<br/>
+    Verify data freshness<br/>
+    Verify maintenance opportunity<br/>
+    Compare with baseline policy"]
+
+    PERMITTED{"Candidate Action<br/>Permitted?"}
+
+    MODIFY["Conservative Action Override<br/><br/>
+    Replace RL action with safer action<br/>
+    Record blocked action<br/>
+    Record violated constraint<br/>
+    Notify responsible authority"]
+
+    EXPLAIN["Explanation Generator<br/><br/>
+    Current health state<br/>
+    Detected degradation indicators<br/>
+    Top contributing features<br/>
+    Failure probability and RUL range<br/>
+    Confidence and limitations<br/>
+    Applicable constraints<br/>
+    Recommended action and timing"]
+
+    REC_OUTPUT["Recommendation Output<br/><br/>
+    Asset and aircraft ID<br/>
+    Severity and priority<br/>
+    Recommended action<br/>
+    Execution deadline or window<br/>
+    Confidence level<br/>
+    Supporting evidence<br/>
+    Model and rule versions<br/>
+    Trace and correlation ID"]
+
+    CANDIDATE --> SAFETY
+    LIMITS --> SAFETY
+    LOCAL_RULES --> LIMITS
+    SAFETY --> PERMITTED
+
+    PERMITTED -->|Yes| EXPLAIN
+    PERMITTED -->|No| MODIFY
+    MODIFY --> EXPLAIN
+    OOD_ESC --> EXPLAIN
+    EXPLAIN --> REC_OUTPUT
+end
+
+%% =====================================================================
+%% 7. HUMAN REVIEW AND MAINTENANCE EXECUTION
+%% =====================================================================
+
+subgraph L7["7. MAINTENANCE OPERATIONS AND HUMAN-AI DECISION"]
+
+    direction TB
+
+    DASH["Maintenance Control Dashboard<br/><br/>
+    Fleet health view<br/>
+    Asset timeline<br/>
+    Alert and recommendation queue<br/>
+    Sensor and degradation trends<br/>
+    Maintenance-window information<br/>
+    Explanation and confidence"]
+
+    NOTIFY["Notification and Work Management<br/><br/>
+    Priority-based alert<br/>
+    Maintenance planning notification<br/>
+    Engineering escalation<br/>
+    Work-order draft<br/>
+    Spare and labor request"]
+
+    HUMAN["Authorized Human Review<br/><br/>
+    Maintenance controller<br/>
+    Reliability engineer<br/>
+    Licensed maintenance personnel<br/>
+    Product or design engineer"]
+
+    HUMAN_DECISION{"Final Operational<br/>Disposition"}
+
+    ACCEPT["Accept Recommendation<br/><br/>
+    Approve suggested action<br/>
+    Confirm maintenance window<br/>
+    Generate or update work order"]
+
+    OVERRIDE["Override Recommendation<br/><br/>
+    Select alternate approved action<br/>
+    Mandatory structured reason<br/>
+    Record supporting evidence"]
+
+    MONITOR["Continue or Increase Monitoring<br/><br/>
+    Define next review event<br/>
+    Define monitoring frequency<br/>
+    Re-run inference on trigger"]
+
+    DIAGNOSTIC["Perform Diagnostic or Inspection<br/><br/>
+    Execute approved test<br/>
+    Record measurements<br/>
+    Record observed condition<br/>
+    Confirm or reject suspected fault"]
+
+    REPAIR["Repair or Replace<br/><br/>
+    Remove component if required<br/>
+    Replace failed part<br/>
+    Restore configuration<br/>
+    Conduct functional test<br/>
+    Release using approved process"]
+
+    ESCALATE["Engineering Escalation<br/><br/>
+    Unexpected condition<br/>
+    New failure signature<br/>
+    Low-confidence recommendation<br/>
+    Repeated or intermittent defect"]
+
+    REC_OUTPUT --> DASH
+    DASH --> NOTIFY
+    DASH --> HUMAN
+    NOTIFY --> HUMAN
+
+    HUMAN --> HUMAN_DECISION
+
+    HUMAN_DECISION -->|Accept| ACCEPT
+    HUMAN_DECISION -->|Override| OVERRIDE
+    HUMAN_DECISION -->|Engineering review| ESCALATE
+
+    ACCEPT -->|Monitor| MONITOR
+    ACCEPT -->|Test or inspect| DIAGNOSTIC
+    ACCEPT -->|Repair or replace| REPAIR
+
+    OVERRIDE --> MONITOR
+    OVERRIDE --> DIAGNOSTIC
+    OVERRIDE --> REPAIR
+    OVERRIDE --> ESCALATE
+end
+
+%% =====================================================================
+%% 8. OUTCOME CAPTURE AND REWARD ATTRIBUTION
+%% =====================================================================
+
+subgraph L8["8. OUTCOME CAPTURE, LABELING AND EXPERIENCE GENERATION"]
+
+    direction TB
+
+    DECISION_LOG["Decision Audit Record<br/><br/>
+    Observation snapshot<br/>
+    RL state<br/>
+    Recommended action<br/>
+    Alternative actions<br/>
+    Human decision<br/>
+    Override reason<br/>
+    Model, feature and rule versions"]
+
+    SHORT_OUTCOME["Short-Term Outcome Event<br/><br/>
+    Diagnostic completed<br/>
+    Inspection finding available<br/>
+    Work order closed<br/>
+    Component replaced<br/>
+    Functional test completed"]
+
+    LONG_OUTCOME["Long-Term Outcome Event<br/><br/>
+    Next 10, 25 or 50 cycles completed<br/>
+    Failure occurred or avoided<br/>
+    Degradation stabilized or continued<br/>
+    Repeat defect recorded<br/>
+    No-fault-found confirmed"]
+
+    SHOP["Repair-Shop Finding<br/><br/>
+    Confirmed failure mode<br/>
+    Failed subcomponent<br/>
+    Physical or electrical evidence<br/>
+    Could-not-duplicate finding<br/>
+    Root-cause confidence"]
+
+    LABEL["Outcome and Label Service<br/><br/>
+    Confirmed failure<br/>
+    Suspected failure<br/>
+    Healthy operation<br/>
+    Censored observation<br/>
+    No-fault-found<br/>
+    Label source and confidence"]
+
+    REWARD["Reward Attribution Service<br/><br/>
+    Immediate reward after intervention<br/>
+    Delayed reward after observation horizon<br/>
+    Failure-prevention benefit<br/>
+    Maintenance and disruption cost<br/>
+    False-alarm or missed-failure penalty"]
+
+    EXPERIENCE["Versioned RL Experience<br/><br/>
+    State S(t)<br/>
+    Action A(t)<br/>
+    Reward R(t+n)<br/>
+    Next state S(t+1)<br/>
+    Terminal status<br/>
+    Constraint and override metadata"]
+
+    DASH --> DECISION_LOG
+    HUMAN --> DECISION_LOG
+    ACCEPT --> DECISION_LOG
+    OVERRIDE --> DECISION_LOG
+
+    MONITOR --> LONG_OUTCOME
+    DIAGNOSTIC --> SHORT_OUTCOME
+    REPAIR --> SHORT_OUTCOME
+    REPAIR --> SHOP
+    ESCALATE --> SHORT_OUTCOME
+
+    SHORT_OUTCOME --> LABEL
+    LONG_OUTCOME --> LABEL
+    SHOP --> LABEL
+
+    DECISION_LOG --> REWARD
+    LABEL --> REWARD
+    REWARD --> EXPERIENCE
+
+    LABEL --> MX_DB
+    DECISION_LOG --> MX_DB
+end
+
+%% =====================================================================
+%% 9. BOOTSTRAP DATA AND DIGITAL TWIN
+%% =====================================================================
+
+subgraph L9["9. INITIAL BOOTSTRAP AND LIMITED-DATA GENERATION"]
+
+    direction TB
+
+    ENGINEERING["Engineering Knowledge<br/><br/>
+    Equipment specifications<br/>
+    Operating limits<br/>
+    FMEA or FMECA<br/>
+    Maintenance manual logic<br/>
+    Known fault signatures<br/>
+    Expert elicitation"]
+
+    TEST["Test and Historical Evidence<br/><br/>
+    Qualification tests<br/>
+    Test-bench degradation runs<br/>
+    Historical removals<br/>
+    Reliability reports<br/>
+    Supplier failure data<br/>
+    Similar equipment data"]
+
+    TWIN["Digital Twin or Simulation<br/><br/>
+    Electrical and thermal behavior<br/>
+    Nominal operational cycles<br/>
+    Progressive degradation<br/>
+    Sensor noise and missing data<br/>
+    Rare and boundary conditions<br/>
+    Maintenance intervention effects"]
+
+    SYNTH["Synthetic Episode Generator<br/><br/>
+    Healthy episodes<br/>
+    Early degradation episodes<br/>
+    Progressive failure episodes<br/>
+    Maintenance timing alternatives<br/>
+    OOD and stress scenarios"]
+
+    BOOT_DATA["Bootstrap Dataset<br/><br/>
+    Real seed data<br/>
+    Expert-generated scenarios<br/>
+    Test-bench evidence<br/>
+    Simulation data<br/>
+    Provenance and confidence tags"]
+
+    ENGINEERING --> BOOT_DATA
+    TEST --> BOOT_DATA
+    TWIN --> SYNTH
+    SYNTH --> BOOT_DATA
+end
+
+%% =====================================================================
+%% 10. OFFLINE TRAINING AND CONTROLLED MLOPS
+%% =====================================================================
+
+subgraph L10["10. OFFLINE TRAINING, VALIDATION AND CONTROLLED RELEASE"]
+
+    direction TB
+
+    TRAIN_TRIGGER["Retraining Trigger Manager<br/><br/>
+    Scheduled: monthly or quarterly<br/>
+    Data trigger: sufficient new confirmed outcomes<br/>
+    Drift trigger: threshold exceeded<br/>
+    Performance trigger: KPI degradation<br/>
+    Engineering trigger: new failure mode<br/>
+    Configuration trigger: new insert variant"]
+
+    CURATE["Dataset Curation<br/><br/>
+    Remove invalid records<br/>
+    Resolve asset identity<br/>
+    Balance failure representation<br/>
+    Preserve time ordering<br/>
+    Prevent train-test leakage<br/>
+    Attach label confidence<br/>
+    Freeze dataset version"]
+
+    SPLIT["Time and Asset-Aware Split<br/><br/>
+    Training set<br/>
+    Validation set<br/>
+    Independent test set<br/>
+    Holdout aircraft or serial numbers<br/>
+    Rare-event challenge set"]
+
+    TRAIN_PHM["Train PHM Models<br/><br/>
+    Anomaly model<br/>
+    Diagnostic classifier<br/>
+    Health estimator<br/>
+    Failure probability model<br/>
+    RUL model<br/>
+    Uncertainty model"]
+
+    TRAIN_RL["Train Conservative Offline RL Policy<br/><br/>
+    Use logged experience only<br/>
+    Include baseline behavior<br/>
+    Limit out-of-distribution actions<br/>
+    Apply safety constraints<br/>
+    Optimize long-term reward"]
+
+    REPLAY["Historical Replay and Off-Policy Evaluation<br/><br/>
+    Replay past asset histories<br/>
+    Compare with actual outcomes<br/>
+    Compare with baseline policy<br/>
+    Estimate expected operational benefit"]
+
+    SIM_TEST["Digital-Twin and Stress Testing<br/><br/>
+    Sensor failures<br/>
+    Missing data<br/>
+    Rare faults<br/>
+    Boundary conditions<br/>
+    New operational profiles<br/>
+    Delayed maintenance outcomes"]
+
+    METRICS["Technical Acceptance Metrics<br/><br/>
+    Failure recall and precision<br/>
+    False-alarm rate<br/>
+    Missed-detection rate<br/>
+    RUL error and interval coverage<br/>
+    Probability calibration<br/>
+    Constraint violation count<br/>
+    Expected cost and availability"]
+
+    REVIEW_GATE{"Engineering, Safety and<br/>Model Review Passed?"}
+
+    REGISTRY["Controlled Model Registry<br/><br/>
+    Model artifact<br/>
+    Policy artifact<br/>
+    Feature definition<br/>
+    Dataset version<br/>
+    Test evidence<br/>
+    Approval status<br/>
+    Rollback package"]
+
+    SHADOW["Shadow Deployment<br/><br/>
+    Process live data<br/>
+    Do not influence maintenance<br/>
+    Compare against human decisions<br/>
+    Collect coverage and performance"]
+
+    SHADOW_GATE{"Shadow Acceptance<br/>Criteria Met?"}
+
+    CANARY["Limited Advisory Deployment<br/><br/>
+    Selected insert family<br/>
+    Selected aircraft population<br/>
+    Human approval mandatory<br/>
+    Enhanced monitoring"]
+
+    RELEASE_GATE{"Operational Release<br/>Approved?"}
+
+    PROD["Approved Production Version<br/><br/>
+    Signed and versioned model package<br/>
+    Valid operational domain<br/>
+    Approved action space<br/>
+    Threshold and constraint set<br/>
+    Effective date"]
+
+    REJECT["Reject or Rework Candidate<br/><br/>
+    Retain current production model<br/>
+    Analyze failed criteria<br/>
+    Revise data, features or objectives"]
+
+    EXPERIENCE --> TRAIN_TRIGGER
+    OFFLINE_FS --> TRAIN_TRIGGER
+    BOOT_DATA --> TRAIN_TRIGGER
+
+    TRAIN_TRIGGER --> CURATE
+    CURATE --> SPLIT
+
+    SPLIT --> TRAIN_PHM
+    SPLIT --> TRAIN_RL
+
+    TRAIN_PHM --> REPLAY
+    TRAIN_RL --> REPLAY
+    REPLAY --> SIM_TEST
+    SIM_TEST --> METRICS
+    METRICS --> REVIEW_GATE
+
+    REVIEW_GATE -->|Yes| REGISTRY
+    REVIEW_GATE -->|No| REJECT
+
+    REGISTRY --> SHADOW
+    SHADOW --> SHADOW_GATE
+
+    SHADOW_GATE -->|Yes| CANARY
+    SHADOW_GATE -->|No| REJECT
+
+    CANARY --> RELEASE_GATE
+    RELEASE_GATE -->|Yes| PROD
+    RELEASE_GATE -->|No| REJECT
+
+    PROD --> ANOMALY
+    PROD --> DIAG
+    PROD --> HEALTH
+    PROD --> PROG
+    PROD --> RL_POLICY
+end
+
+%% =====================================================================
+%% 11. PRODUCTION MONITORING, DRIFT AND ROLLBACK
+%% =====================================================================
+
+subgraph L11["11. PRODUCTION ASSURANCE, MONITORING AND ROLLBACK"]
+
+    direction TB
+
+    OPS_MON["Operational Monitoring<br/><br/>
+    Service availability<br/>
+    Inference latency<br/>
+    Data pipeline delay<br/>
+    Input freshness<br/>
+    Failed inference count<br/>
+    Recommendation volume"]
+
+    MODEL_MON["Model and Policy Monitoring<br/><br/>
+    Feature drift<br/>
+    Prediction drift<br/>
+    Failure recall<br/>
+    False-alert rate<br/>
+    Calibration degradation<br/>
+    OOD rate<br/>
+    Override rate"]
+
+    SAFETY_MON["Safety Monitoring<br/><br/>
+    Missed failures<br/>
+    Repeated defects<br/>
+    Blocked RL actions<br/>
+    Safety-shield activations<br/>
+    Unexpected recommendations<br/>
+    Constraint violations"]
+
+    KPI_MON["Maintenance Outcome Monitoring<br/><br/>
+    Unscheduled removals<br/>
+    No-fault-found rate<br/>
+    Planned-to-unplanned ratio<br/>
+    Equipment availability<br/>
+    Avoided disruption<br/>
+    Cost per operating hour"]
+
+    DRIFT{"Alert or Drift<br/>Threshold Exceeded?"}
+
+    INCIDENT["Model Incident Response<br/><br/>
+    Freeze affected recommendation<br/>
+    Identify impacted assets<br/>
+    Preserve audit evidence<br/>
+    Notify engineering and operations<br/>
+    Start root-cause analysis"]
+
+    ROLLBACK["Rollback or Degraded Mode<br/><br/>
+    Restore last approved model<br/>
+    Or use baseline rule policy<br/>
+    Increase human review<br/>
+    Record rollback reason"]
+
+    CONTINUE["Continue Production Operation<br/><br/>
+    Maintain current approved version<br/>
+    Continue outcome collection"]
+
+    ONLINE_FS --> OPS_MON
+    REC_OUTPUT --> MODEL_MON
+    DECISION_LOG --> MODEL_MON
+    LABEL --> SAFETY_MON
+    REWARD --> KPI_MON
+
+    OPS_MON --> DRIFT
+    MODEL_MON --> DRIFT
+    SAFETY_MON --> DRIFT
+    KPI_MON --> DRIFT
+
+    DRIFT -->|No| CONTINUE
+    DRIFT -->|Yes| INCIDENT
+
+    INCIDENT --> ROLLBACK
+    INCIDENT --> TRAIN_TRIGGER
+    ROLLBACK --> BASELINE
+end
+
+%% =====================================================================
+%% 12. AUDIT, CYBERSECURITY AND GOVERNANCE CROSS-CUTTING SERVICES
+%% =====================================================================
+
+subgraph L12["12. CROSS-CUTTING GOVERNANCE, SECURITY AND TRACEABILITY"]
+
+    direction TB
+
+    IAM["Identity and Access Management<br/><br/>
+    Role-based access<br/>
+    Least privilege<br/>
+    Service authentication<br/>
+    Approval authority control"]
+
+    CYBER["Cybersecurity Controls<br/><br/>
+    Encryption<br/>
+    Certificate management<br/>
+    Network segmentation<br/>
+    Vulnerability management<br/>
+    Tamper detection"]
+
+    AUDIT["Immutable Audit and Lineage<br/><br/>
+    Raw data lineage<br/>
+    Feature lineage<br/>
+    Decision lineage<br/>
+    Human disposition<br/>
+    Model and rule version<br/>
+    Approval evidence"]
+
+    GOV["PHM and AI Governance<br/><br/>
+    Intended use<br/>
+    Operational domain<br/>
+    Model ownership<br/>
+    Change control<br/>
+    Performance thresholds<br/>
+    Periodic review<br/>
+    Decommissioning criteria"]
+
+    IAM -. protects .-> API
+    IAM -. controls .-> DASH
+    IAM -. controls .-> REGISTRY
+
+    CYBER -. protects .-> COMMS
+    CYBER -. protects .-> EVENT_BUS
+    CYBER -. protects .-> PROD
+
+    AUDIT -. records .-> RAW
+    AUDIT -. records .-> DECISION_LOG
+    AUDIT -. records .-> REGISTRY
+
+    GOV -. governs .-> REVIEW_GATE
+    GOV -. governs .-> RELEASE_GATE
+    GOV -. governs .-> INCIDENT
+end
+
+%% =====================================================================
+%% EVENT FEEDBACK LOOPS
+%% =====================================================================
+
+LONG_OUTCOME -. next operating cycle .-> INFER_TRIGGER
+SHORT_OUTCOME -. new evidence available .-> INFER_TRIGGER
+MX_DB -. maintenance history update .-> FEATURE_PIPE
+QUARANTINE -. corrected data .-> QUALITY
+CONTINUE -. continuous monitoring .-> INFER_TRIGGER
+
+%% =====================================================================
+%% PROFESSIONAL COLOR PALETTE
+%% =====================================================================
+
+classDef source fill:#EAF2F8,stroke:#1F4E79,color:#102A43,stroke-width:1.5px;
+classDef edge fill:#E8F4F8,stroke:#287D8E,color:#153E4A,stroke-width:1.5px;
+classDef data fill:#EDF2F7,stroke:#52667A,color:#243B53,stroke-width:1.5px;
+classDef analytics fill:#EDE9F7,stroke:#5B4B8A,color:#2D2452,stroke-width:1.5px;
+classDef decision fill:#FFF4D6,stroke:#B7791F,color:#5F370E,stroke-width:1.5px;
+classDef safety fill:#FDECEC,stroke:#B33A3A,color:#641E1E,stroke-width:2px;
+classDef operations fill:#E8F5E9,stroke:#2E7D4F,color:#174A2E,stroke-width:1.5px;
+classDef feedback fill:#F3E8F5,stroke:#8E4A8E,color:#532A53,stroke-width:1.5px;
+classDef mlops fill:#E8EAF6,stroke:#3F51B5,color:#202A68,stroke-width:1.5px;
+classDef governance fill:#ECEFF1,stroke:#455A64,color:#263238,stroke-width:1.5px;
+classDef trigger fill:#FFF8E1,stroke:#C69214,color:#5D4508,stroke-width:1.5px,stroke-dasharray:5 3;
+classDef outcome fill:#E0F2F1,stroke:#26756E,color:#123F3B,stroke-width:1.5px;
+classDef danger fill:#FCE4EC,stroke:#AD2851,color:#65152E,stroke-width:2px;
+classDef approved fill:#DFF3E4,stroke:#267A3E,color:#174A27,stroke-width:2px;
+classDef choice fill:#FFF3CD,stroke:#9A6B00,color:#4D3500,stroke-width:2px;
+
+class ASSET,ELEC,THERM,MECH,CTRL,USAGE,CONTEXT,CREW source;
+
+class ACQ,VALIDATE,CLEAN,EDGE_FEATURE,LOCAL_RULES,BUFFER,COMMS edge;
+
+class API,EVENT_BUS,RAW,TSDB,ASSET_DB,MX_DB,QUALITY,FEATURE_PIPE,ONLINE_FS,OFFLINE_FS data;
+
+class MODEL_INPUT,ANOMALY,DIAG,HEALTH,PROG,UNCERT,OOD,STATE analytics;
+
+class ACTION_SPACE,BASELINE,RL_POLICY,CANDIDATE,REWARD_LOGIC decision;
+
+class LIMITS,SAFETY,MODIFY,EXPLAIN,REC_OUTPUT,FALLBACK,OOD_ESC safety;
+
+class DASH,NOTIFY,HUMAN,ACCEPT,OVERRIDE,MONITOR,DIAGNOSTIC,REPAIR,ESCALATE operations;
+
+class DECISION_LOG,SHORT_OUTCOME,LONG_OUTCOME,SHOP,LABEL,REWARD,EXPERIENCE feedback;
+
+class ENGINEERING,TEST,TWIN,SYNTH,BOOT_DATA analytics;
+
+class CURATE,SPLIT,TRAIN_PHM,TRAIN_RL,REPLAY,SIM_TEST,METRICS,REGISTRY,SHADOW,CANARY mlops;
+
+class PROD approved;
+
+class OPS_MON,MODEL_MON,SAFETY_MON,KPI_MON,CONTINUE governance;
+
+class INCIDENT,ROLLBACK,REJECT danger;
+
+class IAM,CYBER,AUDIT,GOV governance;
+
+class TRIGGER_SAMPLE,TRIGGER_CYCLE,TRIGGER_FAULT,INFER_TRIGGER,TRAIN_TRIGGER trigger;
+
+class DQ,LOCAL_ALERT,DATA_OK,OOD_OK,PERMITTED,HUMAN_DECISION,REVIEW_GATE,SHADOW_GATE,RELEASE_GATE,DRIFT choice;

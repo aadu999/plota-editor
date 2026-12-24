@@ -1,0 +1,6 @@
+{
+  "name": "acme",
+  "private": true,
+  "workspaces": ["packages/*", "apps/*", "infra"],
+  "devDependencies": { "typescript": "^5.4.0", "turbo": "^2.0.0" }
+}

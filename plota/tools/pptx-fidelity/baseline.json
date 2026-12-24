@@ -1,0 +1,27 @@
+{
+ "classic43": {
+  "mean": 94.03,
+  "worst": 84.9,
+  "pages": 10
+ },
+ "custom": {
+  "mean": 98.0,
+  "worst": 97.3,
+  "pages": 2
+ },
+ "designed": {
+  "mean": 96.81,
+  "worst": 90.5,
+  "pages": 8
+ },
+ "masters": {
+  "mean": 95.77,
+  "worst": 93.7,
+  "pages": 12
+ },
+ "shapes": {
+  "mean": 97.18,
+  "worst": 95.5,
+  "pages": 5
+ }
+}

@@ -1,0 +1,21 @@
+{
+  "icons": [
+    "logos:aws-lambda",
+    "skill-icons:aws-light",
+    "mdi:lambda",
+    "carbon:function",
+    "devicon:amazonwebservices",
+    "not-a-valid-entry",
+    ""
+  ],
+  "total": 6,
+  "limit": 48,
+  "start": 0,
+  "collections": {
+    "logos": { "name": "SVG Logos", "license": { "title": "CC0 1.0" }, "category": "Brands / Logos" },
+    "skill-icons": { "name": "Skill Icons", "license": { "title": "MIT" } },
+    "mdi": { "name": "Material Design Icons", "license": { "title": "Apache 2.0" } },
+    "carbon": { "name": "Carbon", "license": { "title": "Apache 2.0" } },
+    "devicon": { "name": "Devicon", "license": { "title": "MIT" } }
+  }
+}

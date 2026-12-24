@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!--
+      plota.live and editor.plota.live are served from this one shell (see
+      src/main.tsx, which picks the landing page or the editor by hostname),
+      so these tags describe the public marketing page at plota.live — the
+      page search engines and link previews read. `npm run build` prerenders
+      the landing page into <div id="root"> and adds its inlined stylesheet,
+      font preloads and JSON-LD (scripts/prerender-landing.mjs). On the editor host the script below
+      hides that markup before first paint; the editor then sets its own
+      title and a noindex (src/main.tsx; also an X-Robots-Tag header in
+      public/_headers).
+    -->
+    <script>
+      (function () {
+        try {
+          var h = location.hostname
+          // ?site= is for local testing: production hosts keep their own app
+          var q = /(^|\.)plota\.live$/.test(h) ? null : new URLSearchParams(location.search).get("site")
+          var editor = q === "editor" || (q !== "landing" &&
+            (location.protocol === "file:" || h === "editor.plota.live" || h === "localhost" || h === "127.0.0.1" || /\.local$/.test(h)))
+          if (editor) document.documentElement.classList.add("plota-editor")
+          // the landing page's saved colour theme, before first paint
+          else {
+            var t = localStorage.getItem("plota-landing-theme")
+            if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t)
+          }
+        } catch (e) {}
+      })()
+    </script>
+    <style>
+      html.plota-editor #root > .plota-landing { display: none; }
+    </style>
+    <title>Plota — diagrams, decks and charts for you and your AI agent</title>
+    <meta
+      name="description"
+      content="Plota makes diagrams, slide decks and data charts. A free browser editor with automatic layout, decks on your PowerPoint template, presentation-grade charts, repo-to-architecture diagrams, an offline CLI, and agent skills and an MCP server for Claude Code, Codex, Copilot and more."
+    />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <link rel="canonical" href="https://plota.live/" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#f3f1ec" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0e" media="(prefers-color-scheme: dark)" />
+    <meta name="application-name" content="Plota" />
+    <meta name="apple-mobile-web-app-title" content="Plota" />
+    <meta name="color-scheme" content="dark light" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Plota" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:url" content="https://plota.live/" />
+    <meta property="og:title" content="Plota — diagrams, decks and charts for you and your AI agent" />
+    <meta
+      property="og:description"
+      content="Diagrams that lay themselves out, decks on your own PowerPoint template, charts that make the point. Use the browser editor or the offline CLI, or give your AI agent the Plota skills. Free, no account."
+    />
+    <meta property="og:image" content="https://plota.live/og-image.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="The Plota logo and the headline Diagrams, decks and charts, by you or your agent, beside a slide, a chart and an AWS architecture diagram made with Plota." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Plota — diagrams, decks and charts for you and your AI agent" />
+    <meta
+      name="twitter:description"
+      content="Diagrams that lay themselves out, decks on your own PowerPoint template, charts that make the point. Use the browser editor or the offline CLI, or give your AI agent the Plota skills. Free, no account."
+    />
+    <meta name="twitter:image" content="https://plota.live/og-image.png" />
+    <meta name="twitter:image:alt" content="The Plota logo and the headline Diagrams, decks and charts, by you or your agent, beside a slide, a chart and an AWS architecture diagram made with Plota." />
+    <link rel="alternate" type="text/plain" title="Plota for LLMs" href="/llms.txt" />
+    <link rel="license" href="/license.txt" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

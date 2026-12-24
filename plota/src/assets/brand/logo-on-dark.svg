@@ -1,0 +1,43 @@
+<svg version="1.2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 610 222" width="610" height="222" role="img" aria-label="Plota">
+	<!-- Same mark as logo-primary.svg; the wordmark is recoloured for dark
+	     surfaces (navy #080d23 would disappear against the landing background #05060d). -->
+	<defs>
+		<linearGradient id="plota-g1-dark" x2="1" gradientUnits="userSpaceOnUse" gradientTransform="matrix(89,156,-136.646,77.958,49,4)">
+			<stop offset="0" stop-color="#ca43f4"/>
+			<stop offset=".45" stop-color="#9144fc"/>
+			<stop offset="1" stop-color="#4466ff"/>
+		</linearGradient>
+		<clipPath clipPathUnits="userSpaceOnUse" id="plota-cp1-dark">
+			<path d="m42 49c-1-20 2-35 12-43 8-7 16-7 26-2l69 33c17 8 26 23 26 42v19c0 18-7 32-24 40l-77 34c-2 1-4 0-4-3v-35c0-16 10-21 25-28 9-4 15-8 15-13 0-8-10-12-22-18-13-6-26-8-39-11-6-2-8-7-7-15z"/>
+		</clipPath>
+		<linearGradient id="plota-g2-dark" x2="1" gradientUnits="userSpaceOnUse" gradientTransform="matrix(-35,77,-38.928,-17.695,110,94)">
+			<stop offset="0" stop-color="#4344f5"/>
+			<stop offset="1" stop-color="#197aff"/>
+		</linearGradient>
+		<linearGradient id="plota-g3-dark" x2="1" gradientUnits="userSpaceOnUse" gradientTransform="matrix(-35.017,139.068,-58.914,-14.835,59.018,78.928)">
+			<stop offset="0" stop-color="#a04cfb"/>
+			<stop offset=".38" stop-color="#426fff"/>
+			<stop offset="1" stop-color="#008eff"/>
+		</linearGradient>
+	</defs>
+	<style>
+		.s0 { fill: url(#plota-g1-dark) }
+		.s1 { fill: url(#plota-g2-dark) }
+		.s2 { fill: url(#plota-g3-dark) }
+		.s3 { fill: #f3f5ff }
+	</style>
+	<g id="Layer 1">
+		<g>
+			<path class="s0" d="m41.88 48.88c-1.14-19.99 2.12-34.88 12.12-42.88 8-7 16-7 26-2l69 33c17 8 26 23 26 42v19c0 18-7 32-24 40l-77 34c-2 1-4 0-4-3v-35c0-16 10-21 25-28 9-4 15-8 15-13 0-8-10-12-22-18-13-6-26-8-39-11-6-2-6.68-7.33-7.12-15.12z"/>
+			<g id="Clip-Path" clip-path="url(#plota-cp1-dark)">
+				<path class="s1" d="m108 90c9 15 11 31 6 49-3 12-8 18-16 22l-25 11q-3 1.5-3-3v-35c0-16 10-21 25-28 10-5 17-9 13-16z"/>
+			</g>
+			<path class="s2" d="m1 221v-80c0-16 5-24 19-31l40.18-19.15c-2-3-1.51-8.65 1.49-11.99 4.27-4.76 9.87-4.9 14.84-1.67 5.15 3.85 5.28 9.37 3.17 14.03-3.54 6.77-11.99 6.52-15.16 4.16-5 5-5.52 12.62-5.52 22.62v56c0 15-5 24-18 30l-38 17c-1 1-2 1-2 0z"/>
+		</g>
+		<path fill-rule="evenodd" class="s3" d="m218 52h48c28 0 45 15 45 39 0 24-17 40-45 40h-25v40h-23zm23 21v37h24c15 0 23-7 23-19 0-12-8-18-23-18z"/>
+		<path fill-rule="evenodd" class="s3" d="m318 52h23v119h-23z"/>
+		<path fill-rule="evenodd" class="s3" d="m398 82c28 0 48 19 48 45 0 26-20 46-48 46-28 0-48-20-48-46 0-26 20-45 48-45zm0 20c-14 0-24 10-24 25 0 15 10 26 24 26 14 0 24-11 24-26 0-15-10-25-24-25z"/>
+		<path fill-rule="evenodd" class="s3" d="m462 58h24v26h26v20h-26v33c0 11 4 16 15 16 4 0 8-1 11-2v19q-7.5 3-18 3c-22 0-32-12-32-32v-37h-15v-20h15z"/>
+		<path fill-rule="evenodd" class="s3" d="m523 104c5-14 20-22 40-22 29 0 45 13 45 38v51h-23v-10c-7 8-18 12-31 12-21 0-35-11-35-28 0-18 15-27 41-27h23c-1-11-7-16-20-16q-15 0-21 9zm60 31h-21c-13 0-19 3-19 10 0 7 6 10 16 10 14 0 24-7 24-18z"/>
+	</g>
+</svg>

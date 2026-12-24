@@ -1,0 +1,71 @@
+/* Styling-feature controls. Scoped to classes this module owns. */
+.lp-wrap { display: flex; gap: 10px; align-items: flex-start; }
+.lp-grid {
+  display: grid; grid-template-columns: repeat(3, 20px); grid-template-rows: repeat(3, 20px);
+  gap: 3px; flex: 0 0 auto;
+}
+.lp-cell {
+  border: 1px solid var(--c-line, #d7e0ea); border-radius: 4px; background: var(--c-panel-2, #fff);
+  padding: 0; cursor: pointer; display: grid; place-items: center;
+}
+.lp-cell.empty { border-style: dashed; opacity: .35; cursor: default; }
+.lp-cell span { width: 8px; height: 3px; border-radius: 2px; background: var(--c-text-mute, #9fb2c6); }
+.lp-cell.active { background: var(--c-accent, #2C7BE5); border-color: var(--c-accent, #2C7BE5); }
+.lp-cell.active span { background: var(--c-accent-ink, #fff); }
+.lp-fields { flex: 1 1 auto; display: grid; gap: 4px; }
+
+.mixed-dot {
+  display: inline-block; padding: 0 5px; border-radius: 8px; font-size: 9.5px;
+  background: #FEF3C7; color: #92400E; font-weight: 700; letter-spacing: .3px;
+}
+
+.ns-list { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 4px; }
+.ns-row {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  padding: 3px 0; border-bottom: 1px solid rgba(128, 145, 165, .18);
+}
+.ns-sw { width: 34px; height: 20px; flex: 0 0 auto; border-radius: 3px; }
+.ns-name { flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ns-count { opacity: .55; font-variant-numeric: tabular-nums; }
+.ns-btns { display: flex; gap: 3px; width: 100%; justify-content: flex-end; }
+.ns-btn {
+  font-size: 10px; line-height: 16px; padding: 0 6px; border-radius: 4px; white-space: nowrap;
+  border: 1px solid rgba(128, 145, 165, .35); background: transparent; cursor: pointer;
+  color: inherit; font-family: inherit;
+}
+.ns-btn:hover { background: rgba(128, 145, 165, .18); }
+.ns-btn.danger { color: #E06A6A; }
+
+
+.th-prev { width: 100%; height: auto; border-radius: 6px; border: 1px solid var(--line, #e2e8f0); margin: 4px 0; }
+.th-pal { display: flex; flex-wrap: wrap; gap: 3px; }
+.th-swatch { width: 20px; height: 18px; padding: 0; border: 1px solid var(--line, #d7e0ea); border-radius: 3px; background: none; }
+
+/* inline editor formatting toolbar — matches studio floating toolbar */
+.dg-fmt-bar {
+  display: flex; gap: 2px; align-items: center;
+  background: color-mix(in srgb, var(--c-panel, #0E1420) 94%, transparent);
+  backdrop-filter: blur(12px) saturate(1.25);
+  border: 1px solid var(--c-line, rgba(148, 163, 184, 0.25));
+  border-radius: 9px;
+  box-shadow: 0 8px 24px rgba(var(--c-shadow-rgb, 15, 23, 42), .28);
+  padding: 3px 4px;
+  align-self: flex-start; white-space: nowrap;
+}
+.dg-fmt-bar button {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 24px; height: 24px; padding: 0 5px;
+  border: none; background: none; cursor: pointer;
+  border-radius: 6px; font-size: 11.5px; line-height: 1;
+  color: var(--c-text-dim, #CBD5E1);
+  transition: background .1s ease, color .1s ease;
+}
+.dg-fmt-bar button:hover {
+  background: var(--c-panel-2, rgba(148, 163, 184, 0.16));
+  color: var(--c-text, #FFFFFF);
+}
+.dg-fmt-bar .b { font-weight: 800; }
+.dg-fmt-bar .i { font-style: italic; }
+.dg-fmt-bar .u { text-decoration: underline; }
+.dg-fmt-bar .s { text-decoration: line-through; }
+.dg-fmt-bar .c { font-family: ui-monospace, Menlo, Consolas, monospace; }

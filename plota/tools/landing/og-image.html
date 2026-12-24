@@ -1,0 +1,54 @@
+<!doctype html>
+<!--
+  public/og-image.png (LANDING-V4). Copy this file into dist/ after `npm run build`,
+  serve dist/ on any host that is not localhost (e.g. 127.0.0.2), open /og-image.html
+  in headless Chrome at 1200x630, prefers-color-scheme dark, wait for document.title
+  "ready", screenshot, and quantise to a palette PNG (sharp: png({ palette: true })).
+  It borrows the landing page's own stylesheet and its engine-drawn hero figure.
+-->
+<html data-theme="dark">
+<head>
+<meta charset="utf-8">
+<style id="landing"></style>
+<style>
+  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
+  .og { position: relative; width: 1200px; height: 630px; box-sizing: border-box; padding: 52px 52px 52px 60px; background: var(--bg); color: var(--ink);
+        display: grid; grid-template-columns: 470px 1fr; gap: 30px; align-items: center; font-family: "Plota Text", sans-serif; }
+  .og::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(var(--grid) 1.2px, transparent 1.3px); background-size: 22px 22px; }
+  .og > * { position: relative; }
+  .og .logo { height: 40px; display: block; margin-bottom: 40px; }
+  .og h1 { margin: 0; font: 700 78px/0.92 "Plota Display", sans-serif; letter-spacing: -0.048em; }
+  .og h1 em { font-style: normal; background-image: linear-gradient(90deg, var(--tr0), var(--tr1) 50%, var(--tr2)); background-repeat: no-repeat; background-position: 0 92%; background-size: 100% 0.07em; }
+  .og p { margin: 28px 0 0; color: var(--ink-2); font-size: 22px; line-height: 1.4; }
+  .og .k { margin-top: 26px; font: 500 15px "Plota Mono", monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+  .og .panel { border: 1px solid var(--rule); border-radius: 20px; background: var(--panel); padding: 22px; }
+  .og .panel svg { width: 100%; height: auto; display: block; }
+</style>
+</head>
+<body>
+<div class="plota-landing og">
+  <div>
+    <img class="logo" src="/brand/logo-on-dark.svg" alt="">
+    <h1>Diagrams that <em>lay themselves out.</em></h1>
+    <p>Write Mermaid or draw. Plota places the shapes and routes every connector.</p>
+    <div class="k">plota.live · editor · CLI · MCP</div>
+  </div>
+  <div class="panel" id="panel"></div>
+</div>
+<script>
+fetch('/').then(r => r.text()).then(t => {
+  const d = new DOMParser().parseFromString(t, 'text/html');
+  document.getElementById('landing').textContent = d.getElementById('plota-landing-css').textContent;
+  const svg = d.querySelector('svg.drawing.wide');
+  svg.classList.remove('wide'); svg.classList.add('wide-og');
+  const p = document.getElementById('panel');
+  p.innerHTML = svg.outerHTML;
+  const s = p.querySelector('svg');
+  s.querySelector('.dots').remove();
+  s.querySelectorAll('.ed').forEach(e => e.setAttribute('stroke', 'url(#hw-trace)'));
+  s.classList.add('drawing'); s.style.display = 'block';
+  document.fonts.ready.then(() => setTimeout(() => document.title = 'ready', 300));
+});
+</script>
+</body>
+</html>

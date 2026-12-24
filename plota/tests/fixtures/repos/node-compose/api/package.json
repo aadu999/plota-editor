@@ -1,0 +1,14 @@
+{
+  "name": "shop-api",
+  "version": "1.0.0",
+  "main": "src/index.ts",
+  "scripts": { "start": "node --experimental-strip-types src/index.ts" },
+  "dependencies": {
+    "express": "^4.19.2",
+    "pg": "^8.11.0",
+    "ioredis": "^5.4.0",
+    "bullmq": "^5.7.0",
+    "stripe": "^15.0.0"
+  },
+  "devDependencies": { "typescript": "^5.4.0" }
+}

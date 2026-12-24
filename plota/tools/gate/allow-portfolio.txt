@@ -1,0 +1,9 @@
+# OPTIMIZER-PORTFOLIO-1: the layout portfolio builds other rankings of a chart and keeps the
+# best by the review, unless it reads worse (direction, labels, crossings with hops). A candidate
+# is a whole import, so on the charts it runs on (<= 40 shapes, review score >= 1, within the
+# routing-work budget) the import takes up to ~3x as long: fanout (two rankings built, today's
+# kept: the candidates trade doubled ends for hops), dense (one built, today's kept),
+# gen-arch-td-b (one built; 2.54 -> 0.86). Stated trades; the corpus total stays within 1.10x.
+time:fanout
+time:dense
+time:gen-arch-td-b

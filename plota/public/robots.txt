@@ -1,0 +1,7 @@
+# plota.live — the landing page is public and indexable.
+# editor.plota.live serves the same files but sends X-Robots-Tag: noindex
+# (see _headers), so the app shell is never indexed as a duplicate.
+User-agent: *
+Allow: /
+
+Sitemap: https://plota.live/sitemap.xml

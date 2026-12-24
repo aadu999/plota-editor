@@ -1,0 +1,22 @@
+{
+  "openapi": "3.0.3",
+  "info": { "title": "Petstore", "version": "1.0.0" },
+  "servers": [{ "url": "https://api.petstore.example/v1" }],
+  "paths": {
+    "/pets": {
+      "get": { "tags": ["pets"], "summary": "List pets", "operationId": "listPets" },
+      "post": { "tags": ["pets"], "summary": "Create a pet", "operationId": "createPet" }
+    },
+    "/pets/{petId}": {
+      "get": { "tags": ["pets"], "summary": "Read a pet" },
+      "delete": { "tags": ["pets"], "summary": "Delete a pet" }
+    },
+    "/orders": {
+      "get": { "tags": ["orders"], "summary": "List orders" },
+      "post": { "tags": ["orders"], "summary": "Place an order" }
+    },
+    "/health": {
+      "get": { "summary": "Liveness probe" }
+    }
+  }
+}

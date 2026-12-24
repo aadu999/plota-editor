@@ -1,0 +1,41 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Image thumbnails
+Resources:
+  UploadsBucket:
+    Type: AWS::S3::Bucket
+  ThumbnailsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+  ThumbnailFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Runtime: python3.12
+      Handler: app.handler
+      Environment:
+        Variables:
+          TABLE: !Ref ThumbnailsTable
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref ThumbnailsTable
+      Events:
+        Upload:
+          Type: S3
+          Properties:
+            Bucket: !Ref UploadsBucket
+            Events: s3:ObjectCreated:*
+  ListFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Runtime: python3.12
+      Handler: list.handler
+      Environment:
+        Variables:
+          TABLE: !Ref ThumbnailsTable
+      Events:
+        Api:
+          Type: HttpApi
+          Properties:
+            Path: /thumbnails
+            Method: get

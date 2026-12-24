@@ -1,0 +1,51 @@
+services:
+  proxy:
+    image: nginx:1.27-alpine
+    ports:
+      - "8080:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - api
+    networks:
+      - edge
+  api:
+    build: ./api
+    environment:
+      DATABASE_URL: postgres://shop:shop@db:5432/shop
+      REDIS_URL: redis://cache:6379
+      PORT: "3000"
+    depends_on:
+      - db
+      - cache
+    networks:
+      - edge
+      - backend
+  worker:
+    build: ./worker
+    environment:
+      DATABASE_URL: postgres://shop:shop@db:5432/shop
+      REDIS_URL: redis://cache:6379
+    depends_on:
+      - db
+      - cache
+    networks:
+      - backend
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: shop
+      POSTGRES_DB: shop
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - backend
+  cache:
+    image: redis:7
+    networks:
+      - backend
+volumes:
+  pgdata:
+networks:
+  edge:
+  backend:

@@ -1,0 +1,25 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Customer {
+  id       String    @id @default(uuid())
+  email    String    @unique
+  invoices Invoice[]
+}
+
+model Invoice {
+  id         String     @id @default(uuid())
+  total      Decimal
+  customer   Customer   @relation(fields: [customerId], references: [id])
+  customerId String
+  lines      LineItem[]
+}
+
+model LineItem {
+  id        String  @id @default(uuid())
+  invoice   Invoice @relation(fields: [invoiceId], references: [id])
+  invoiceId String
+  amount    Decimal
+}

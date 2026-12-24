@@ -1,0 +1,31 @@
+.wrangler/
+.gstack/
+
+# local toolchains and render output (agy session)
+adk-agents/.venv/
+**/__pycache__/
+video/node_modules/
+video/out/
+
+# agent worktrees
+.claude/worktrees/
+
+# MCP release tarballs built by deploy/mcp/build-release.sh
+deploy/mcp/dist/
+
+# secrets and local agent state: never committed
+.env
+.env.*
+!.env.example
+!**/.env.example
+.npmrc
+!plota/.npmrc
+*.pem
+tokens.json
+.token-secret
+.claude/settings.local.json
+.claude/shots/
+.claude/scheduled_tasks.lock
+
+# files a sandbox test re-roots under the repo (e.g. an export to /etc/passwd)
+/etc/

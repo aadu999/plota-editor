@@ -1,0 +1,66 @@
+/*
+ * Local styling for the Workspace panel.
+ *
+ * Deliberately a separate stylesheet rather than additions to `src/ui/styles.css`:
+ * this feature owns these rules and nothing else in the app uses them. Colours
+ * come from the existing custom properties so the panel follows the app theme.
+ */
+
+.ws-note { padding: 6px 10px; font-size: 11px; line-height: 1.45; opacity: 0.8; }
+.ws-bar { display: flex; gap: 6px; flex-wrap: wrap; padding: 6px 10px; align-items: center; }
+.ws-bar-label { font-size: 11px; opacity: 0.7; width: 100%; }
+
+.ws-badge {
+  display: inline-block; padding: 1px 6px; border-radius: 999px;
+  font-size: 10px; font-weight: 600; letter-spacing: 0.2px;
+  border: 1px solid currentColor; opacity: 0.85;
+}
+
+/* The "serve it over http" recipe. It only appears when a different origin is
+   genuinely the fix, so it is allowed to be loud enough to read. */
+.ws-recipe {
+  margin: 4px 10px 8px; padding: 8px 10px; border-radius: 6px;
+  border: 1px solid var(--c-line, rgba(128, 128, 128, 0.35));
+  background: var(--c-panel-2, rgba(128, 128, 128, 0.08));
+  font-size: 11px; line-height: 1.5;
+}
+.ws-recipe ol { margin: 4px 0 0; padding-left: 18px; }
+.ws-recipe li { margin: 3px 0; }
+.ws-cmd {
+  display: flex; gap: 6px; align-items: center; margin-top: 3px;
+}
+/* The command has to be readable in a 291px rail, so it wraps rather than
+   scrolling out of sight — a half-visible command is a command nobody runs. */
+.ws-cmd code {
+  flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere;
+  padding: 3px 6px; border-radius: 4px; font-size: 11px;
+  background: var(--c-sunken, rgba(0, 0, 0, 0.25));
+  border: 1px solid var(--c-line, rgba(128, 128, 128, 0.35));
+}
+
+.ws-target {
+  padding: 6px 10px; font-size: 11px; line-height: 1.45;
+  display: flex; gap: 6px; align-items: center; flex-wrap: wrap;
+}
+.ws-target b { font-weight: 600; }
+.ws-warn { color: var(--c-amber, #d98324); }
+
+/*
+ * File rows.
+ *
+ * `.fig-saved-row` positions its delete button absolutely at `right: 4px` and
+ * reserves 29px on the row for it — which fits the 20px `.mini` icon button the
+ * rename control used to be, and not the 56px `btn sm` text button it is now:
+ * measured, the two overlapped by 27px in a 225px-wide panel. These rows lay
+ * the three controls out in flow instead, so the label takes what is left.
+ */
+.figures .fig-saved-row[data-workspace-file] { gap: 4px; align-items: center; }
+.figures .fig-saved-row[data-workspace-file] > .fig-row { flex: 1 1 auto; min-width: 0; padding-right: 7px; }
+.figures .fig-saved-row[data-workspace-file] > .fig-row .fig-body { min-width: 0; }
+.figures .fig-saved-row[data-workspace-file] > .fig-row .fig-t,
+.figures .fig-saved-row[data-workspace-file] > .fig-row .fig-m { overflow: hidden; text-overflow: ellipsis; }
+.figures .fig-saved-row[data-workspace-file] > .btn { flex: 0 0 auto; }
+.figures .fig-saved-row[data-workspace-file] > .fig-delete {
+  position: static; flex: 0 0 auto; opacity: 0.7;
+}
+.figures .fig-saved-row[data-workspace-file]:hover > .fig-delete { opacity: 1; }

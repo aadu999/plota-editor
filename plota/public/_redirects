@@ -1,0 +1,6 @@
+http://plota.live/* https://plota.live/:splat 301
+http://editor.plota.live/* https://editor.plota.live/:splat 301
+# One canonical host for the landing page (www.plota.live answered 200 with a
+# duplicate copy — WEB-1 audit, 2026-10-29).
+http://www.plota.live/* https://plota.live/:splat 301
+https://www.plota.live/* https://plota.live/:splat 301
