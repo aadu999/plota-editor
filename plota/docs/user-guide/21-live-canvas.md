@@ -22,14 +22,22 @@ afterwards.
 ## Use it
 
 1. Ask the agent for a diagram, or for a change to the open one.
-2. It answers with a link. Open the link on the same computer.
+2. It answers with a link to editor.plota.live. Open it on the same computer. If
+   the browser asks to let the site reach your computer, allow it: that is the
+   agent's connection, and the diagram does not leave your computer through it.
 3. The page asks whether that agent may edit the diagram. Press **Allow**.
 
 The status bar then shows a badge with the agent's name. Click it to see what the
 agent called, or to **Disconnect**.
 
+- You see each change as it lands, page by page, also while the agent runs a script.
+- Each new diagram goes on its own page; your pages stay. A slide deck or a
+  repository's diagrams still open as a new document, and one undo brings yours back.
 - Every call that edits is one undo step.
-- If you edit while the agent works, your edits are kept on top of its change.
+- If you edit while the agent works, your edits are kept on top of its change. A
+  script you edited during may then take two undo steps instead of one.
+- **Share** in the toolbar copies a link that holds the diagram, with all its pages
+  when they fit. Anyone with that link can open a copy.
 - Select shapes and say "these": the agent can see your selection.
 - One tab is connected at a time.
 

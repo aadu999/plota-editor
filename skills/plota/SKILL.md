@@ -21,6 +21,8 @@ edit: a self-contained `.html`, `.svg`/`.png`, or an editable
   nodes one by one, call `search_icons` first, pass x/y, or re-check with
   `describe_diagram`/`review_diagram`: the reply carries `review`, and clean or
   fair is done.
+- **Several diagrams in one document:** one page each. Pass `page:"Name"` in every
+  build call; without it a build starts a new document.
 - **A diagram already exists** (a file, or one you built): edit it, never
   rebuild. `describe_diagram` for the ids, then one `apply_batch` (or
   `run_script`) with only the changes asked for.

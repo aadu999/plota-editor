@@ -47,7 +47,7 @@ import { runMenuAction } from "./menuActions"
 import { useDevice } from "./responsive"
 import { pickAndImport } from "./exporters"
 import { useExportDialog } from "./ExportDialog"
-import { buildShareUrl } from "../io/shareLink"
+import { buildShareUrl, shareBase } from "../io/shareLink"
 
 // View & navigation features (minimap, rulers, presentation, find, zoom, dark
 // canvas) register their commands and overlays once, at module load. The
@@ -1219,14 +1219,20 @@ export default function Toolbar(): JSX.Element {
             label="Share"
             onClick={() => {
               const st = useEditor.getState();
-              const multiPageNote = st.pages.length > 1 ? ' (active page only)' : '';
-              void buildShareUrl(st.doc, window.location.href).then(async (url) => {
-                window.history.replaceState(null, '', url.slice(url.indexOf('#')));
+              const base = shareBase(window.location.href);
+              const { meta: _, ...file } = st.diagramFile();
+              const many = st.pages.length > 1;
+              let what = many ? `, all ${st.pages.length} pages` : '';
+              const url = many
+                ? buildShareUrl(file, base).catch(() => { what = ' for this page only: all pages together are too long for a link. To share them all, export HTML'; return buildShareUrl(st.doc, base); })
+                : buildShareUrl(st.doc, base);
+              void url.then(async (link) => {
+                window.history.replaceState(null, '', link.slice(link.indexOf('#')));
                 try {
-                  await navigator.clipboard.writeText(url);
-                  useUI.getState().notify(`Share link copied${multiPageNote}`);
+                  await navigator.clipboard.writeText(link);
+                  useUI.getState().notify(`Share link copied${what}`);
                 } catch {
-                  useUI.getState().notify(`Share link ready in URL bar${multiPageNote}`);
+                  useUI.getState().notify(`Share link ready in URL bar${what}`);
                 }
               }).catch((err: unknown) => {
                 useUI.getState().notify(err instanceof Error ? err.message : 'Could not build share link');

@@ -68,7 +68,7 @@ interface FileSide extends FileState { sessions: Map<ID, PageSession> }
  * One step. Most are patches to the open page; `file` is a step over the whole
  * file (pages added or replaced, several pages changed at once: `applyFile`).
  */
-interface HistEntry { undo: Patch[]; redo: Patch[]; label: string; file?: { before: FileSide; after: FileSide } }
+interface HistEntry { undo: Patch[]; redo: Patch[]; label: string; file?: { before: FileSide; after: FileSide }; /** the agent's call it belongs to */ call?: string }
 
 export interface EditorState {
   doc: Doc;
@@ -116,7 +116,7 @@ export interface EditorState {
    * open page, other pages, the page list, the file meta. Nothing changed, or
    * only which page is open: no step. Used by the live tools (`webmcp/liveTools.ts`).
    */
-  applyFile(label: string, next: { pages: PageEntry[]; activePageId: ID; fileMeta?: Record<string, unknown> }): void;
+  applyFile(label: string, next: { pages: PageEntry[]; activePageId: ID; fileMeta?: Record<string, unknown> }, call?: string): void;
 
   // ── notes and badges (NOTES-BADGES-2) ──────────────────────────
   /** Add a note; returns its id (null when it carries nothing). */
@@ -467,17 +467,22 @@ export const useEditor = create<EditorState>((set, get) => ({
     for (const h of fileLoadHooks) { try { h(file); } catch { /* a hook never blocks opening */ } }
   },
 
-  applyFile(label, next) {
+  applyFile(label, next, call) {
     // a drag in progress becomes its own step first, so this one never lands inside it
     get().commit('Edit');
     const s = get();
-    const before = fileSide(s);
-    const was = new Map(before.pages.map((p) => [p.id, p]));
+    const open = fileSide(s);
+    // a call shown as it goes stays one step: this part joins the one before it
+    const last = call ? s.past.at(-1) : undefined;
+    const joined = last?.file && last.call === call ? last.file : undefined;
+    const past = joined ? s.past.slice(0, -1) : s.past;
+    const before = joined?.before ?? open;
+    const was = new Map(open.pages.map((p) => [p.id, p]));
     const changed = next.pages.filter((p) => !was.has(p.id) || !same(was.get(p.id)!.doc, p.doc));
-    const sameFile = same(s.fileMeta, next.fileMeta) && next.pages.length === before.pages.length
-      && next.pages.every((p, i) => before.pages[i].id === p.id && before.pages[i].name === p.name);
-    if (sameFile && !changed.length) { get().switchPage(next.activePageId); return; }
-    if (sameFile && next.activePageId === s.activePageId && changed.length === 1 && changed[0].id === s.activePageId) {
+    const sameFile = same(s.fileMeta, next.fileMeta) && next.pages.length === open.pages.length
+      && next.pages.every((p, i) => open.pages[i].id === p.id && open.pages[i].name === p.name);
+    if (sameFile && !changed.length && !(joined && next.activePageId !== s.activePageId)) { get().switchPage(next.activePageId); return; }
+    if (!call && sameFile && next.activePageId === s.activePageId && changed.length === 1 && changed[0].id === s.activePageId) {
       get().mutate(label, (d) => reconcile(d as unknown as Record<string, unknown>, s.doc as unknown as Record<string, unknown>, changed[0].doc as unknown as Record<string, unknown>));
       set((x) => ({ sel: { nodes: x.sel.nodes.filter((id) => x.doc.nodes[id]), edges: x.sel.edges.filter((id) => x.doc.edges[id]) } }));
       return;
@@ -495,16 +500,18 @@ export const useEditor = create<EditorState>((set, get) => ({
     });
     const page = pages.find((p) => p.id === next.activePageId) ?? pages[0];
     if (!page) return;
-    if (page.id !== s.activePageId) pageSessions.set(s.activePageId, { past: s.past, future: s.future, view: s.view });
+    if (page.id !== s.activePageId) pageSessions.set(s.activePageId, { past, future: s.future, view: s.view });
     // patches made on a page this step rewrites no longer fit it; undoing the step brings them back
-    for (const id of [...pageSessions.keys()]) if (touched.has(id) || !pages.some((p) => p.id === id)) pageSessions.delete(id);
+    const first = new Map(before.pages.map((p) => [p.id, p.doc]));
+    const rewritten = new Set(joined ? pages.filter((p) => !same(first.get(p.id), p.doc)).map((p) => p.id) : touched);
+    for (const id of [...pageSessions.keys()]) if (rewritten.has(id) || !pages.some((p) => p.id === id)) pageSessions.delete(id);
     pageSessions.delete(page.id);
     // nothing of the old file is left: a new file, so saving it never overwrites the old one's
     const fileId = pages.some((p) => was.has(p.id)) ? s.fileId : `file_${pages[0].id}`;
     const after: FileSide = { pages, activePageId: page.id, fileId, fileMeta: next.fileMeta, sessions: new Map(pageSessions) };
     set({
       pages, activePageId: page.id, doc: page.doc, fileId, fileMeta: next.fileMeta, dirty: true,
-      past: [...s.past.slice(-199), { undo: [], redo: [], label, file: { before, after } }], future: [],
+      past: [...past.slice(-199), { undo: [], redo: [], label, file: { before, after }, ...(call ? { call } : {}) }], future: [],
       ...(page.id === s.activePageId
         ? { sel: { nodes: s.sel.nodes.filter((id) => page.doc.nodes[id]), edges: s.sel.edges.filter((id) => page.doc.edges[id]) } }
         : { sel: { nodes: [], edges: [] }, editingText: null, connect: null, endpoint: null, guides: [], view: initialView(page.doc) }),

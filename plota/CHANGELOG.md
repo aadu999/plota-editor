@@ -4,6 +4,18 @@ Newest first. Dates are omitted deliberately — this repository has been worked
 on in rounds rather than releases, and the version in `package.json` (0.1.0) has
 not moved.
 
+## 0.7.1 — a page for each diagram
+
+- **Agents:** a build tool used to start a new document each time, so a set of
+  diagrams ended as one page. Every build tool now takes `page:"Name"`; the other
+  pages stay, and the same name redraws that page. After `add_page`, a build draws
+  on the page just added.
+- **Live canvas:** a new diagram never replaces your pages, and a script's work
+  appears page by page as it runs, still as one undo step. The agent's link opens
+  editor.plota.live; the offline editor is the second choice.
+- **Share** copies every page, not only the open one, and always a link others can
+  open, also from the editor on your own computer.
+
 ## 0.7.0 — your agent on the open canvas
 
 - **`plota live`** connects a coding agent to the diagram open in the browser:

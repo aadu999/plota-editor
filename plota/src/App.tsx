@@ -8,7 +8,7 @@ import Canvas from './canvas/Canvas';
 import { useEditor } from './engine/store';
 import { useUI } from './ui/uiState';
 import { getFigure, FIRST_RUN_SLUG } from './figures';
-import { decodeShareHash } from './io/shareLink';
+import { decodeShareFile } from './io/shareLink';
 import { startAwsArt } from './assets/icons/awsArtUpgrade';
 import { registerInterFont } from './style/interFont';
 import { registerDocFonts } from './style/docFonts';
@@ -25,10 +25,10 @@ export default function App() {
     let cancelled = false;
     void (async () => {
       const rawHash = window.location.hash;
-      const shared = await decodeShareHash(rawHash);
+      const shared = await decodeShareFile(rawHash);
       if (cancelled) return;
       if (shared) {
-        loadDoc(shared);
+        if (shared.pages.length > 1) useEditor.getState().loadFile(shared); else loadDoc(shared.pages[0].doc);
         return;
       }
       if (rawHash.startsWith('#d=') && rawHash.length > 3) {

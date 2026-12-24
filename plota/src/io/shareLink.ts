@@ -3,9 +3,9 @@
  * Uses Web Streams (`CompressionStream` / `DecompressionStream`) with pure-TS
  * `inflateRaw` fallback so encode/decode work identically in browsers and Node.
  */
-import type { Doc } from '../engine/types';
+import type { DiagramFile, Doc } from '../engine/types';
 import { inflateRaw } from './inflateRaw';
-import { normalizeDoc } from './serialize';
+import { diagramFileFromValue } from './serialize';
 
 const HASH_PREFIX = '#d=';
 
@@ -30,15 +30,21 @@ async function runStream(bytes: Uint8Array, transform: ReadableWritablePair<Uint
   return new Uint8Array(buf);
 }
 
-/** Encode a Plota `Doc` into a compact `#d=...` URL hash fragment. */
-export async function encodeShareHash(doc: Doc): Promise<string> {
+/** Encode a `Doc`, or a file with all its pages, into a compact `#d=...` URL hash fragment. */
+export async function encodeShareHash(doc: Doc | DiagramFile): Promise<string> {
   const raw = new TextEncoder().encode(JSON.stringify(doc));
   const compressed = await runStream(raw, new CompressionStream('deflate-raw'));
   return HASH_PREFIX + toBase64Url(compressed);
 }
 
-/** Decode a `#d=...` hash fragment back into a normalized `Doc`, or `null` if invalid/absent. */
+/** The shared page (the open one, of several), or `null` if the fragment is invalid or absent. */
 export async function decodeShareHash(hash: string): Promise<Doc | null> {
+  const f = await decodeShareFile(hash);
+  return f ? (f.pages.find((p) => p.id === f.activePageId) ?? f.pages[0]).doc : null;
+}
+
+/** Everything a `#d=...` fragment holds: one page or several. */
+export async function decodeShareFile(hash: string): Promise<DiagramFile | null> {
   if (!hash || !hash.startsWith(HASH_PREFIX)) return null;
   const payload = hash.slice(HASH_PREFIX.length).trim();
   if (!payload) return null;
@@ -51,8 +57,9 @@ export async function decodeShareHash(hash: string): Promise<Doc | null> {
       raw = inflateRaw(compressed);
     }
     const parsed: unknown = JSON.parse(new TextDecoder().decode(raw));
-    const res = normalizeDoc(parsed);
-    return res.ok ? res.doc : null;
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+    const res = diagramFileFromValue(parsed as Record<string, unknown>);
+    return res.ok ? res.file : null;
   } catch {
     return null;
   }
@@ -60,8 +67,14 @@ export async function decodeShareHash(hash: string): Promise<Doc | null> {
 
 export const MAX_SHARE_URL_LENGTH = 32768;
 
-/** Build a full shareable URL for the current `Doc`. */
-export async function buildShareUrl(doc: Doc, baseUrl = 'https://editor.plota.live/'): Promise<string> {
+/** Where a link made on this page should open: here, or the public editor when "here" is only this computer. */
+export const shareBase = (href: string): string => {
+  const u = new URL(href);
+  return !/^https?:$/.test(u.protocol) || /^(localhost|127\.[\d.]+|\[::1\])$/.test(u.hostname) ? 'https://editor.plota.live/' : href;
+};
+
+/** Build a full shareable URL for the current `Doc`, or for a file with all its pages. */
+export async function buildShareUrl(doc: Doc | DiagramFile, baseUrl = 'https://editor.plota.live/'): Promise<string> {
   const hash = await encodeShareHash(doc);
   const base = baseUrl.split('#')[0];
   const url = `${base}${hash}`;
